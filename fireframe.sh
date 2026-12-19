@@ -112,7 +112,7 @@ home_off() {
 }
 
 do_install() {
-  [ -f out/fireframe.apk ] || ./build.sh
+  ./build.sh # always rebuild: an old out/fireframe.apk would otherwise be installed again after a git pull
   "$ADB" -s "$IP" install -r out/fireframe.apk
   home_on
   if [ "$(tv getprop ro.build.version.sdk)" -ge 26 ]; then
