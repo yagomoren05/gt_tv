@@ -29,11 +29,10 @@ final class Brand extends View {
         Chrome.card(c, ui, 120, 196, 1800, 630, Chrome.PAPER, 8);
         ui.rect(c, 134, 210, 1786, 218, Chrome.TECH_GOLD);
         ui.rect(c, 134, 218, 1786, 222, Color.WHITE);
-        tower(c);
-        Chrome.image(c, "brand/site/gt-paper.png", 174, 248, 654, 552, 255);
+        // GT TV: the Tech Tower as it is, on the left (the GT logo lives in the top left corner of the screen now)
+        Chrome.image(c, "brand/site/techtower.png", 150, 226, 680, 626, 255);
 
         layout(ui);
-        ui.caps(c, "NORTH AVENUE", 700, 310, 25, Chrome.INK, 6, Paint.Align.LEFT);
         ui.caps(c, "EST. 1885", 1404, 310, 25, Chrome.INK, 4, Paint.Align.RIGHT);
         ui.rect(c, 700, 336, 1404, 340, Chrome.TECH_GOLD);
         ui.rect(c, 700, 345, 1404, 347, Chrome.TECH_GOLD);

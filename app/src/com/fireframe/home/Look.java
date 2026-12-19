@@ -28,11 +28,11 @@ final class Look {
         clockSize = size;
         s.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.px(size));
         if (s.campus()) {
-            s.clock.setLayoutParams(s.at(140, 94 - size * 3 / 5, -2, -2));
-            s.dateLine.setLayoutParams(s.at(166 + Math.round(size * 2.45f), 78, -2, -2));
+            s.clock.setLayoutParams(s.at(300, 94 - size * 3 / 5, -2, -2));   // GT TV: 160 px right, past the GT logo
+            s.dateLine.setLayoutParams(s.at(326 + Math.round(size * 2.45f), 78, -2, -2));
         } else {
-            s.clock.setLayoutParams(s.at(140, 60, -2, -2));
-            s.dateLine.setLayoutParams(s.at(142, 74 + size, -2, -2));
+            s.clock.setLayoutParams(s.at(300, 60, -2, -2));
+            s.dateLine.setLayoutParams(s.at(302, 74 + size, -2, -2));
         }
     }
 

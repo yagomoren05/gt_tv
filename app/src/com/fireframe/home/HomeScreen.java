@@ -226,14 +226,19 @@ public class HomeScreen extends FrameLayout {
 
         clock = new TextView(ctx);
         style(clock, 66, medium);
-        base.addView(clock, at(140, 60, -2, -2));
+        // GT TV: the Georgia Tech logo in the top left corner, like a channel's logo; the clock sits beside it.
+        View gtLogo = new View(ctx) {
+            @Override protected void onDraw(Canvas c) { Chrome.image(c, "brand/site/gt-paper.png", 0, 0, getWidth(), getHeight(), 255); }
+        };
+        base.addView(gtLogo, at(140, 62, 130, 82));
+        base.addView(clock, at(300, 60, -2, -2));
 
         // Under the clock: the date and the weather, if they're turned on in the settings.
         dateLine = new TextView(ctx);
         style(dateLine, 30, Chrome.COND_M);
         dateLine.setTextColor(Chrome.GOLD2);
         dateLine.setVisibility(View.GONE);
-        base.addView(dateLine, at(142, 140, -2, -2));
+        base.addView(dateLine, at(302, 140, -2, -2));
 
         // Top right: night mode (when turned on in the settings), wallpaper, all apps, settings.
         moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
