@@ -725,7 +725,7 @@ final class Tutorials {
             else if (idx == 4) ui.text(c, "7", mx, my + 36, 100, 0xffb3262d, Chrome.SLAB, Paint.Align.CENTER);
             else Chrome.image(c, art[idx], x + 14, my - 80, x + 156, my + 80, 255);
         }
-        ui.text(c, e > 3200 ? "RAMBLIN' WRECK" : "SPINNING", cx, cy + 190, e > 3200 ? 46 : 56, e > 3200 ? Brand.YELLOW : Brand.PAPER, Chrome.SLAB, Paint.Align.CENTER);
+        ui.text(c, e > 3200 ? "RAMBLIN' RECK" : "SPINNING", cx, cy + 190, e > 3200 ? 46 : 56, e > 3200 ? Brand.YELLOW : Brand.PAPER, Chrome.SLAB, Paint.Align.CENTER);
     }
 
     private static void sceneDrum(Canvas c, Ui ui, float cx, float cy, long now) {

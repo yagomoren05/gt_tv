@@ -218,7 +218,7 @@ public class GamesActivity extends Activity {
                 ui.wrap(c, Games.BLURBS[sel], rx + 56, 572, rr - rx - 150, 30, 40, Chrome.CREAM, ui.body, Paint.Align.LEFT);
             } else {
                 Chrome.card(c, ui, rx, 250, rr, 900);
-                Chrome.image(c, Chrome.wreck(), rr - 250, 280, rr - 40, 620, 255);
+                Chrome.image(c, Chrome.reck(), rr - 250, 280, rr - 40, 620, 255);
                 ui.caps(c, (place(sel) + 1) + " OF " + Games.NAMES.length, rx + 46, 316, 20, muted, 5, Paint.Align.LEFT);
                 ui.wrap(c, Games.NAMES[sel].toUpperCase(), rx + 46, 392, rr - rx - 330, 52, 62, Chrome.PURPLE, Chrome.SLAB, Paint.Align.LEFT);
                 ui.wrap(c, Games.BLURBS[sel], rx + 46, 500, rr - rx - 330, 34, 48, Chrome.INK, ui.body, Paint.Align.LEFT);

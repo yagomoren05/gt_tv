@@ -4,7 +4,7 @@ import android.graphics.*;
 import java.util.Random;
 
 // A shuffled 52 card deck, plus card drawing. Pure logic where possible so it can be tested.
-// The deck art (app/assets/cards, see DESIGN_NOTES.md "The deck"): spades are the Ramblin' Wreck,
+// The deck art (app/assets/cards, see DESIGN_NOTES.md "The deck"): spades are the Ramblin' Reck,
 // hearts the Lambda Chi lion with the rose, diamonds the hornet, clubs the Saint Bernard. Hearts and
 // diamonds are printed in red ink, spades and clubs in black ink, so red or black reads at a glance.
 final class Cards {

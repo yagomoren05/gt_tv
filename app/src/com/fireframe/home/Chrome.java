@@ -55,10 +55,10 @@ final class Chrome {
         return b;
     }
 
-    // The Wreck: a render of the 3D model if one was copied into app/assets/private (kept out of git),
+    // The Reck: a render of the 3D model if one was copied into app/assets/private (kept out of git),
     // otherwise the flat drawing that ships with the repo.
-    static String wreck() {
-        return bmp("private/wreck3d.png") != null ? "private/wreck3d.png" : "brand/site/wreck.png";
+    static String reck() {
+        return bmp("private/reck3d.png") != null ? "private/reck3d.png" : "brand/site/reck.png";
     }
 
     // Fits the picture inside the box, keeping its shape.

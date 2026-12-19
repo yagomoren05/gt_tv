@@ -43,7 +43,7 @@ final class Brand extends View {
         }
         Chrome.rule(c, ui, 700, 1404, 474, Chrome.GOLD);
         ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
-        ui.caps(c, "RAMBLIN' WRECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
+        ui.caps(c, "RAMBLIN' RECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
 
         ui.rect(c, 1436, 244, 1438, 592, Chrome.TECH_GOLD);
         chapterShield(c);
@@ -127,7 +127,7 @@ final class Brand extends View {
         p.setStrokeWidth(5);
         c.drawPath(shield, p);
         p.setStyle(Paint.Style.FILL);
-        Chrome.image(c, Chrome.wreck(), 1488, 280, 1734, 500, 255);
+        Chrome.image(c, Chrome.reck(), 1488, 280, 1734, 500, 255);
     }
 
     private void tower(Canvas c) {

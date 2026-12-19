@@ -341,7 +341,7 @@ final class ChanceGames {
                 boolean pair = (fin[0] == fin[1] && fin[0] != LXA) || (fin[1] == fin[2] && fin[1] != LXA) || (fin[0] == fin[2] && fin[0] != LXA);
                 boolean lxa = three && fin[0] == LXA;
                 boolean sevens = three && fin[0] == SEVEN;
-                String big = lxa ? "RAMBLIN' WRECK" : sevens ? "TRIPLE SEVEN" : three ? "JACKPOT" : pair ? "A PAIR" : "NOTHING";
+                String big = lxa ? "RAMBLIN' RECK" : sevens ? "TRIPLE SEVEN" : three ? "JACKPOT" : pair ? "A PAIR" : "NOTHING";
                 String small = lxa ? Games.who(turn) + " GIVES OUT 10 SIPS"
                     : sevens ? Games.who(turn) + " GIVES 7. EVERYONE ELSE DRINKS 2."
                     : three ? Games.who(turn) + " GIVES OUT 5 SIPS" : pair ? Games.who(turn) + " GIVES OUT 2 SIPS" : Games.who(turn) + " DRINKS 1 SIP";
