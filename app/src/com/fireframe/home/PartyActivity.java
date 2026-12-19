@@ -172,12 +172,17 @@ public class PartyActivity extends Activity {
         if (web != null) { web.destroy(); web = null; }
     }
 
+    private static boolean micAsked; // reset only when the app restarts
+
     private void startBeat() {
         if ("capture".equals(beat.source)) return;
         // Android 10 and newer (every Fire OS 8 TV) hand the Visualizer silence, and it can look
         // alive while it is not. Only playback capture works there, so do not start it.
         if (Build.VERSION.SDK_INT >= 29) { beat.status = "press MENU to let FireFrame hear the music"; return; }
         if (Build.VERSION.SDK_INT >= 23 && checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            // Ask once per run only: the dialog pauses this screen, and coming back would ask again in a loop.
+            if (micAsked) { beat.status = "no microphone permission: the looks run without the beat"; return; }
+            micAsked = true;
             beat.status = "needs microphone permission";
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, 7);
             return;
