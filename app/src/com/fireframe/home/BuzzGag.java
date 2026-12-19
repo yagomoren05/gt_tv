@@ -49,8 +49,9 @@ final class BuzzGag extends View {
     // Landing on the home screen: the first roll comes after 30 s at 50 percent. A miss raises the next roll to
     // 75 percent, a minute later, and it stays there until Buzz shows up. After he shows up and the gag is over,
     // wait a minute and go back to 50 percent.
-    private long firstMs = 30000, nextMs = 60000;
-    private float pFirst = .5f, pAfterMiss = .75f;
+    // GT TV: Buzz always comes, 15 s after landing (and again a minute after each gag), instead of by chance.
+    private long firstMs = 15000, nextMs = 60000;
+    private float pFirst = 1f, pAfterMiss = 1f;
     private float chance = pFirst;
 
     private final Runnable roll = new Runnable() {

@@ -103,7 +103,7 @@ final class Wallpapers {
 
     // The wallpapers to pick from, by the source chosen in the settings.
     List<String> choices() {
-        String src = s.prefs.getString("bg_source", "all");
+        String src = s.prefs.getString("bg_source", Brand.KEY);
         List<String> c = new ArrayList<>();
         if (src.equals("all") || src.equals(Brand.KEY)) c.add(Brand.KEY);
         if (src.equals("all") || src.equals("photos")) {
@@ -136,7 +136,7 @@ final class Wallpapers {
     }
 
     void fetchDaily() {
-        String src = s.prefs.getString("bg_source", "all");
+        String src = s.prefs.getString("bg_source", Brand.KEY);
         if (!src.equals("wiki") && !src.equals("nasa")) return;
         Daily.refresh(s.ctx, s.prefs, src, () -> {
             cachedKey = null;

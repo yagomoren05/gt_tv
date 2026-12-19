@@ -131,7 +131,7 @@ final class Brand extends View {
     }
 
     private void tower(Canvas c) {
-        int gold = (Chrome.TECH_GOLD & 0xffffff) | 0x24000000;
+        int gold = (Chrome.TECH_GOLD & 0xffffff) | 0x66000000; // GT TV: the tower reads from the couch
         c.save();
         c.translate(1200, 0);
         Path roof = new Path();
