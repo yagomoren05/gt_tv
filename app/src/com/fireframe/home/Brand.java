@@ -127,7 +127,7 @@ final class Brand extends View {
         p.setStrokeWidth(5);
         c.drawPath(shield, p);
         p.setStyle(Paint.Style.FILL);
-        Chrome.image(c, "brand/site/wreck.png", 1488, 280, 1734, 500, 255);
+        Chrome.image(c, Chrome.wreck(), 1488, 280, 1734, 500, 255);
     }
 
     private void tower(Canvas c) {

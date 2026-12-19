@@ -2,3 +2,6 @@ out/
 key.jks
 disabled.txt
 .DS_Store
+# Local only: the 3D render and personal photos. Never committed.
+app/assets/private/*
+!app/assets/private/README.md

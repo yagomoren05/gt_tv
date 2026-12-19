@@ -532,7 +532,7 @@ public class IdleActivity extends Activity {
             p.setColor(Chrome.GOLD);
             c.save(); c.scale(.95f, .95f); c.drawPath(path, p); c.restore();
             p.setStyle(Paint.Style.FILL);
-            pic(c, "brand/site/wreck.png", 0, -10, 420, 1);
+            pic(c, Chrome.wreck(), 0, -10, 420, 1);
             c.restore();
             float a = ease((t - 1.6f) / 1.2f);
             box(c, alpha(Brand.INK, .9f * a), 560, 950, 1360, 1030);

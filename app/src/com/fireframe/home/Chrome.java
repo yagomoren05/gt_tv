@@ -55,6 +55,12 @@ final class Chrome {
         return b;
     }
 
+    // The Wreck: a render of the 3D model if one was copied into app/assets/private (kept out of git),
+    // otherwise the flat drawing that ships with the repo.
+    static String wreck() {
+        return bmp("private/wreck3d.png") != null ? "private/wreck3d.png" : "brand/site/wreck.png";
+    }
+
     // Fits the picture inside the box, keeping its shape.
     static void image(Canvas c, String asset, float l, float t, float r, float b, int alpha) {
         Bitmap m = bmp(asset);
