@@ -13,10 +13,11 @@ import java.util.Map;
 // headlines, Barlow Condensed for labels, all OFL, see app/assets/fonts).
 final class Chrome {
     // The site's tokens (varsity.css). Tech gold is the Georgia Tech metallic gold of its logo.
-    static final int PAPER = 0xfff5f1e6, PAPER2 = 0xffebe4d1, PAPER3 = 0xffe2d9c0,
-        INK = 0xff14201b, INK2 = 0xff1d2c26, MUTED = 0xff5d625b,
-        PURPLE = 0xff3c206e, PURPLE2 = 0xff2d1853, PURPLE3 = 0xff241342,
-        GOLD = 0xffc9a23a, GOLD2 = 0xffe3c36a, TECH_GOLD = 0xffb3a369, CREAM = 0xfffff8e5;
+    // Georgia Tech colours: white, Tech Gold, Navy. PURPLE keeps its name but is navy now, GOLD2 is Buzz Gold.
+    static final int PAPER = 0xffffffff, PAPER2 = 0xfff3f1ea, PAPER3 = 0xffd6dbd4,
+        INK = 0xff0a1f33, INK2 = 0xff13304a, MUTED = 0xff54585a,
+        PURPLE = 0xff003057, PURPLE2 = 0xff00233f, PURPLE3 = 0xff001a30,
+        GOLD = 0xffb3a369, GOLD2 = 0xffeaaa00, TECH_GOLD = 0xffb3a369, CREAM = 0xffffffff;
 
     static Typeface GREEK = Typeface.SERIF, SLAB = Typeface.SERIF, COND = Typeface.DEFAULT_BOLD, COND_M = Typeface.DEFAULT_BOLD, TEXT = Typeface.DEFAULT;
     private static Context app;

@@ -15,7 +15,7 @@ import android.view.WindowManager;
 public class IdleActivity extends Activity {
     static final int W = 1920, H = 1080, SCENES = 10;
     static final float SCENE = 120f, WIPE = 1.4f, LOOP = SCENE * SCENES;
-    static final String LXA = "ΛΧΑ";
+    static final String LXA = "GT";
     static final int VIOLET = 0xffa56bd6, MINT = 0xff35d69a, DEEP = 0xff2a1236;
 
     @Override protected void onCreate(Bundle b) {
@@ -187,7 +187,7 @@ public class IdleActivity extends Activity {
                 int band = tech ? (i % 4 == 0 ? Brand.INK : Brand.NAVY) : (i % 4 == 1 ? Brand.PURPLE : Brand.GREEN);
                 box(c, band, -500, y, 2500, y + 150);
                 box(c, tech ? Brand.GOLD : Brand.YELLOW, -500, y, 2500, y + 5);
-                String word = tech ? (i % 4 == 0 ? "GEORGIA TECH" : "RAMBLIN' WRECK") : (i % 4 == 1 ? LXA : "LAMBDA CHI ALPHA");
+                String word = tech ? (i % 4 == 0 ? "GEORGIA TECH" : "RAMBLIN' WRECK") : (i % 4 == 1 ? LXA : "YELLOW JACKETS");
                 boolean greek = word.equals(LXA);
                 Typeface tf = greek ? serif : block;
                 float size = greek ? 128 : 118;
@@ -294,7 +294,7 @@ public class IdleActivity extends Activity {
             box(c, Brand.PURPLE, 0, 60 + bob, W, 190 + bob);
             box(c, Brand.YELLOW, 0, 60 + bob, W, 68 + bob);
             box(c, Brand.YELLOW, 0, 182 + bob, W, 190 + bob);
-            txt(c, "LAMBDA CHI ALPHA", 960, 160 + bob, 110, block, Brand.YELLOW, Brand.INK, 6, Paint.Align.CENTER, .08f);
+            txt(c, "YELLOW JACKETS", 960, 160 + bob, 110, block, Brand.YELLOW, Brand.INK, 6, Paint.Align.CENTER, .08f);
             box(c, Brand.NAVY, 0, 890 - bob, W, 1020 - bob);
             box(c, Brand.GOLD, 0, 890 - bob, W, 898 - bob);
             box(c, Brand.GOLD, 0, 1012 - bob, W, 1020 - bob);
@@ -532,13 +532,13 @@ public class IdleActivity extends Activity {
             p.setColor(Chrome.GOLD);
             c.save(); c.scale(.95f, .95f); c.drawPath(path, p); c.restore();
             p.setStyle(Paint.Style.FILL);
-            pic(c, "brand/site/crest.png", 0, -10, 640, 1);
+            pic(c, "brand/site/wreck.png", 0, -10, 420, 1);
             c.restore();
             float a = ease((t - 1.6f) / 1.2f);
             box(c, alpha(Brand.INK, .9f * a), 560, 950, 1360, 1030);
-            txt(c, "LAMBDA CHI ALPHA", 960, 1006, 54, block, alpha(Brand.GOLD, a), 0, 0, Paint.Align.CENTER, .4f);
-            txt(c, "BETA KAPPA", 330, 560, 64, block, alpha(Brand.PAPER, a), 0, 0, Paint.Align.CENTER, .35f);
-            txt(c, "EST. 1909", 1590, 560, 64, block, alpha(Brand.PAPER, a), 0, 0, Paint.Align.CENTER, .35f);
+            txt(c, "YELLOW JACKETS", 960, 1006, 54, block, alpha(Brand.GOLD, a), 0, 0, Paint.Align.CENTER, .4f);
+            txt(c, "ATLANTA", 330, 560, 64, block, alpha(Brand.PAPER, a), 0, 0, Paint.Align.CENTER, .35f);
+            txt(c, "EST. 1885", 1590, 560, 64, block, alpha(Brand.PAPER, a), 0, 0, Paint.Align.CENTER, .35f);
             box(c, Brand.GOLD, 330 - 150 * a, 590, 330 + 150 * a, 594);
             box(c, Brand.GOLD, 1590 - 150 * a, 590, 1590 + 150 * a, 594);
             glint(c, t + 5, 11, 2.2f, .10f);
@@ -644,13 +644,13 @@ public class IdleActivity extends Activity {
             box(c, Brand.GOLD, 957, 540 - h / 2, 963, 540 + h / 2);
             pic(c, "brand/site/gt.png", 520 - 40 * (1 - a), 480, 430, a);
             float b = ease((t - .5f) / 1.8f);
-            extrude(c, "ΛΧΑ", 1390 + 40 * (1 - b), 590, 300, Chrome.GREEK, Chrome.PURPLE, Chrome.GOLD, Paint.Align.CENTER, .02f);
+            extrude(c, "GT", 1390 + 40 * (1 - b), 590, 300, Chrome.GREEK, Chrome.PURPLE, Chrome.GOLD, Paint.Align.CENTER, .02f);
             float c2 = ease((t - 2f) / 1.4f);
             txt(c, "GEORGIA TECH", 520, 760, 58, block, alpha(Brand.PAPER, c2), 0, 0, Paint.Align.CENTER, .3f);
-            txt(c, "LAMBDA CHI ALPHA", 1390, 760, 58, block, alpha(Brand.PAPER, c2), 0, 0, Paint.Align.CENTER, .3f);
+            txt(c, "YELLOW JACKETS", 1390, 760, 58, block, alpha(Brand.PAPER, c2), 0, 0, Paint.Align.CENTER, .3f);
             box(c, Brand.GOLD, 520 - 170 * c2, 790, 520 + 170 * c2, 794);
             box(c, Brand.GOLD, 1390 - 170 * c2, 790, 1390 + 170 * c2, 794);
-            txt(c, "BETA KAPPA   ATLANTA   EST. 1909", 960, 960, 34, block, alpha(Brand.GOLD, c2), 0, 0, Paint.Align.CENTER, .5f);
+            txt(c, "NORTH AVENUE   ATLANTA   EST. 1885", 960, 960, 34, block, alpha(Brand.GOLD, c2), 0, 0, Paint.Align.CENTER, .5f);
             c.restore();
             glint(c, t + 6, 10, 2.2f, .10f);
             dust(c, t, 30, Brand.GOLD);

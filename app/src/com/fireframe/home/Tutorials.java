@@ -98,7 +98,7 @@ final class Tutorials {
                 s("Right gives, wrong drinks", "Right colour gives out 1 sip. The zero gives out 5. A wrong bet drinks 1.", OK, GLASS)};
             case 16: return new Slide[] {
                 s("Pull the lever", "Press OK. Three reels spin and stop one after the other, left to right.", OK, SLOT),
-                s("Match to give", "A pair gives out 2 sips. Three of a kind gives out 5. Three sevens give 7 and everyone else drinks. Λ, Χ and Α lined up across the three reels is the top prize and gives out 10.", OK, SLOT),
+                s("Match to give", "A pair gives out 2 sips. Three of a kind gives out 5. Three sevens give 7 and everyone else drinks. G, T and ! lined up across the three reels is the top prize and gives out 10.", OK, SLOT),
                 s("No match, you drink", "Nothing lines up and you take 1 sip. Then the remote moves to the next player.", OK, GLASS)};
             case 17: return new Slide[] {
                 s("One bullet, six chambers", "A single live round sits in a random chamber of the drum. Nobody knows which.", OK, DRUM),
@@ -721,11 +721,11 @@ final class Tutorials {
             long stop = 1400 + i * 600;
             int idx = e < stop ? (int) ((now / 70 + i * 2) % 5) : 0;
             float mx = x + 85, my = y + 110;
-            if (idx == 0) ui.text(c, new String[] {"\u039b", "\u03a7", "\u0391"}[i], mx, my + 34, 110, Chrome.PURPLE, Chrome.GREEK, Paint.Align.CENTER);
+            if (idx == 0) ui.text(c, new String[] {"G", "T", "!"}[i], mx, my + 34, 110, Chrome.PURPLE, Chrome.GREEK, Paint.Align.CENTER);
             else if (idx == 4) ui.text(c, "7", mx, my + 36, 100, 0xffb3262d, Chrome.SLAB, Paint.Align.CENTER);
             else Chrome.image(c, art[idx], x + 14, my - 80, x + 156, my + 80, 255);
         }
-        ui.text(c, e > 3200 ? "LAMBDA CHI ALPHA" : "SPINNING", cx, cy + 190, e > 3200 ? 46 : 56, e > 3200 ? Brand.YELLOW : Brand.PAPER, Chrome.SLAB, Paint.Align.CENTER);
+        ui.text(c, e > 3200 ? "RAMBLIN' WRECK" : "SPINNING", cx, cy + 190, e > 3200 ? 46 : 56, e > 3200 ? Brand.YELLOW : Brand.PAPER, Chrome.SLAB, Paint.Align.CENTER);
     }
 
     private static void sceneDrum(Canvas c, Ui ui, float cx, float cy, long now) {

@@ -420,7 +420,7 @@ final class Cards {
             p.setColor(Brand.YELLOW);
             c.drawRoundRect(x + w * .07f, y + w * .07f, x + w * .93f, y + h - w * .07f, r, r, p);
             p.setStyle(Paint.Style.FILL);
-            ui.text(c, "ΛΧΑ", x + w / 2, y + h / 2 + w * 0.12f, w * 0.34f, Brand.PAPER, Brand.BLOCK, Paint.Align.CENTER);
+            ui.text(c, "GT", x + w / 2, y + h / 2 + w * 0.12f, w * 0.34f, Brand.PAPER, Brand.BLOCK, Paint.Align.CENTER);
         }
     }
 }

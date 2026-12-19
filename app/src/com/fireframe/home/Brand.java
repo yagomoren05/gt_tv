@@ -8,9 +8,10 @@ final class Brand extends View {
     static final String KEY = "north_avenue";
     // Mostly Lambda Chi purple, green and gold now, with Tech gold. Navy is gone from the screen.
     // NAVY keeps its name but is the deep purple band behind the lettering.
-    static final int NAVY = 0xff3b1853, GOLD = 0xffe0b034, PAPER = 0xfffff8e5,
-        INK = 0xff170b21, PANEL = 0xff2b1640, SELECTED = 0xff0c6a43,
-        PURPLE = 0xff6a2d86, GREEN = 0xff00874f, YELLOW = 0xffffcb50,
+    // Georgia Tech: Navy, Tech Gold, Buzz Gold and white. PURPLE is navy, GREEN is GT Bold Blue.
+    static final int NAVY = 0xff003057, GOLD = 0xffb3a369, PAPER = 0xffffffff,
+        INK = 0xff0a1f33, PANEL = 0xff0b3a5c, SELECTED = 0xff3a5dae,
+        PURPLE = 0xff003057, GREEN = 0xff3a5dae, YELLOW = 0xffeaaa00,
         SHADOW = 0x40000000;
     // The site's own tokens live in Chrome (PAPER, INK, PURPLE, GOLD, TECH_GOLD, ...) with the fonts and the shared widgets.
     static Typeface BLOCK = Typeface.create("sans-serif-condensed", Typeface.BOLD); // Chrome.init swaps in Barlow Condensed
@@ -42,11 +43,11 @@ final class Brand extends View {
         }
         Chrome.rule(c, ui, 700, 1404, 474, Chrome.GOLD);
         ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
-        ui.caps(c, "BETA KAPPA", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
+        ui.caps(c, "RAMBLIN' WRECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
 
         ui.rect(c, 1436, 244, 1438, 592, Chrome.TECH_GOLD);
         chapterShield(c);
-        Chrome.image(c, "brand/site/lca-wordmark-paper.png", 1495, 576, 1727, 610, 255);
+        ui.caps(c, "SINCE 1961", 1611, 600, 22, Chrome.INK, 5, Paint.Align.CENTER);
         Chrome.rule(c, ui, 120, 1800, 655, Chrome.GOLD2);
         ui.rect(c, 120, 1016, 1800, 1019, Chrome.GOLD);
         ui.rect(c, 120, 1023, 1800, 1025, Chrome.GOLD);
@@ -126,7 +127,7 @@ final class Brand extends View {
         p.setStrokeWidth(5);
         c.drawPath(shield, p);
         p.setStyle(Paint.Style.FILL);
-        Chrome.image(c, "brand/site/crest.png", 1505, 245, 1717, 525, 255);
+        Chrome.image(c, "brand/site/wreck.png", 1488, 280, 1734, 500, 255);
     }
 
     private void tower(Canvas c) {

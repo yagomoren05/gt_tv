@@ -401,7 +401,7 @@ public class PartyActivity extends Activity {
                 c.drawBitmap(art, null, new RectF(x, y, x + s, y + s), ui.p);
             } else {
                 ui.rect(c, x, y, x + s, y + s, Brand.NAVY);
-                ui.text(c, "ΛΧΑ", x + s / 2, y + s / 2 + 70, 190, Brand.PAPER, Brand.BLOCK, Paint.Align.CENTER);
+                ui.text(c, "GT", x + s / 2, y + s / 2 + 70, 190, Brand.PAPER, Brand.BLOCK, Paint.Align.CENTER);
             }
             String title = np.found && np.title.length() > 0 ? np.title : "PARTY MODE";
             int light = isLight(pal[shift % n]) ? Brand.INK : Brand.PAPER;
@@ -451,7 +451,7 @@ public class PartyActivity extends Activity {
             if (panel) {
                 float x = Ui.W - Ui.SAFE_X, y = Ui.SAFE_Y + 40;
                 ui.rect(c, x - 760, y - 36, x, y + 232, 0xe0170b21);
-                ui.caps(c, "PARTY MODE  " + STYLE_NAMES[style] + (style == 0 ? "  " + trimTo(preset, 28).toUpperCase() : albumColors ? "  ALBUM COLORS" : "  TECH AND LXA COLORS"),
+                ui.caps(c, "PARTY MODE  " + STYLE_NAMES[style] + (style == 0 ? "  " + trimTo(preset, 28).toUpperCase() : albumColors ? "  ALBUM COLORS" : "  TECH COLORS"),
                     x - 24, y, 24, Brand.PAPER, 4, Paint.Align.RIGHT);
                 ui.caps(c, np.access ? (np.found ? "MUSIC  " + np.app : "MUSIC  WAITING FOR A PLAYER") : "MUSIC  ACCESS NOT GRANTED",
                     x - 24, y + 52, 22, np.found ? Brand.YELLOW : Brand.GOLD, 3, Paint.Align.RIGHT);

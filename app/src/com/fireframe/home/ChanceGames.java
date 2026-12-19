@@ -289,7 +289,7 @@ final class ChanceGames {
     static final class Slots implements Games.Game {
         // 0 is a Greek letter, a different one on each reel: Λ on the first, Χ on the second, Α on the third, so
         // the only way to spell the chapter is the line ΛΧΑ across all three. Then the real GT logo, a Saint Bernard, Buzz and the lucky 7.
-        static final String[] LETTER = {"Λ", "Χ", "Α"};
+        static final String[] LETTER = {"G", "T", "!"};
         static final String[] ART = {null, "slots/gt.png", "slots/bernard.png", "slots/buzz.png", null};
         static final int LXA = 0, SEVEN = 4;
         final int players;
@@ -341,7 +341,7 @@ final class ChanceGames {
                 boolean pair = (fin[0] == fin[1] && fin[0] != LXA) || (fin[1] == fin[2] && fin[1] != LXA) || (fin[0] == fin[2] && fin[0] != LXA);
                 boolean lxa = three && fin[0] == LXA;
                 boolean sevens = three && fin[0] == SEVEN;
-                String big = lxa ? "LAMBDA CHI ALPHA" : sevens ? "TRIPLE SEVEN" : three ? "JACKPOT" : pair ? "A PAIR" : "NOTHING";
+                String big = lxa ? "RAMBLIN' WRECK" : sevens ? "TRIPLE SEVEN" : three ? "JACKPOT" : pair ? "A PAIR" : "NOTHING";
                 String small = lxa ? Games.who(turn) + " GIVES OUT 10 SIPS"
                     : sevens ? Games.who(turn) + " GIVES 7. EVERYONE ELSE DRINKS 2."
                     : three ? Games.who(turn) + " GIVES OUT 5 SIPS" : pair ? Games.who(turn) + " GIVES OUT 2 SIPS" : Games.who(turn) + " DRINKS 1 SIP";
@@ -628,7 +628,7 @@ final class ChanceGames {
             c.drawRect(-22, -190, 22, -140, ui.p);
             ui.p.setColor(Chrome.PAPER);
             c.drawRect(-52, 30, 52, 110, ui.p);
-            ui.text(c, "Λ", 0, 92, 62, Chrome.PURPLE, Chrome.SLAB, Paint.Align.CENTER);
+            ui.text(c, "G", 0, 92, 62, Chrome.PURPLE, Chrome.SLAB, Paint.Align.CENTER);
             ui.p.setColor(0x55ffffff);
             c.drawRect(-38, 40, -30, 140, ui.p);
         }
