@@ -68,6 +68,7 @@ public class MainActivity extends Activity {
             if (Intent.ACTION_MY_PACKAGE_REPLACED.equals(i.getAction())) Safe.clear(c);
             if (Safe.active(c)) return; // after repeated crashes, leave Amazon's home screen alone
             c.startActivity(new Intent(c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) IntroActivity.show(c); // the TV was switched on
         }
     }
 }

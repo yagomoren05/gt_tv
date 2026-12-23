@@ -131,6 +131,17 @@ public class HomeService extends AccessibilityService {
         s.veil.setAlpha(alpha);
     }
 
+    // The TV coming back on from standby: the GT logo intro (see IntroActivity).
+    final BroadcastReceiver screenOn = new BroadcastReceiver() {
+        @Override public void onReceive(Context c, Intent i) { IntroActivity.show(c); }
+    };
+
+    // Android 13+ wants to know whether other apps may send to a receiver registered in code.
+    void listen(BroadcastReceiver r, IntentFilter f) {
+        if (android.os.Build.VERSION.SDK_INT >= 33) registerReceiver(r, f, Context.RECEIVER_EXPORTED);
+        else registerReceiver(r, f);
+    }
+
     @Override
     protected void onServiceConnected() {
         running = this;
@@ -142,12 +153,14 @@ public class HomeService extends AccessibilityService {
                 WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT,
                 WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY, HIDDEN, PixelFormat.OPAQUE);
         attach();
-        registerReceiver(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+        listen(homePressed, new IntentFilter("com.amazon.tv.launcher.HOME_PRESSED"));
+        listen(screenOn, new IntentFilter(Intent.ACTION_SCREEN_ON));
     }
 
     @Override
     public boolean onUnbind(Intent intent) {
         unregisterReceiver(homePressed);
+        unregisterReceiver(screenOn);
         setNightVeil(0); // needs running, so before it is cleared below
         if (added) wm.removeViewImmediate(overlay);
         added = false;

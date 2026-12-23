@@ -65,6 +65,11 @@
             android:taskAffinity="com.fireframe.home.idle" android:launchMode="singleTask"
             android:screenOrientation="landscape" android:excludeFromRecents="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
+        <!-- The GT logo intro when the TV comes on (private/intro.mp4, see IntroActivity). -->
+        <activity android:name=".IntroActivity" android:exported="false"
+            android:taskAffinity="com.fireframe.home.intro" android:launchMode="singleInstance"
+            android:excludeFromRecents="true" android:noHistory="true" android:screenOrientation="landscape"
+            android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
         <activity android:name=".MoviesActivity" android:label="Movies" android:exported="true"
             android:taskAffinity="com.fireframe.home.movies" android:launchMode="singleTask"
             android:banner="@drawable/banner" android:screenOrientation="landscape"
