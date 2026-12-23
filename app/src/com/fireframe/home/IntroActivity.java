@@ -21,7 +21,7 @@ import java.io.OutputStream;
 
 // The Georgia Tech logo building itself, with the steam whistle, each time the TV comes on (from standby or a
 // full start). It plays private/intro.mp4, which stays out of git like the Reck render: without that file
-// nothing happens. Any key skips it. Turned off with the "intro" setting set to anything but "on".
+// the TV just goes to the GT home screen. Any key skips it. Turned off with the "intro" setting set to anything but "on".
 public class IntroActivity extends Activity implements SurfaceHolder.Callback {
     static final String ASSET = "private/intro.mp4";
     static long lastShown;
@@ -37,10 +37,10 @@ public class IntroActivity extends Activity implements SurfaceHolder.Callback {
     static void show(Context c) {
         long now = SystemClock.elapsedRealtime();
         if (now - lastShown < 8000) return;                    // the boot and the screen coming on can both ask
-        if (!"on".equals(Updater.prefs(c).getString("intro", "on")) || !available(c)) return;
         lastShown = now;
+        boolean intro = "on".equals(Updater.prefs(c).getString("intro", "on")) && available(c);
         try {
-            c.startActivity(new Intent(c, IntroActivity.class)
+            c.startActivity(new Intent(c, intro ? IntroActivity.class : MainActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException e) { /* the TV would not let it open: no intro this time */ }
     }
@@ -60,7 +60,18 @@ public class IntroActivity extends Activity implements SurfaceHolder.Callback {
 
     MediaPlayer mp;
     final Handler h = new Handler(Looper.getMainLooper());
-    final Runnable done = this::finish;
+    final Runnable done = this::home;
+    boolean leaving;
+
+    // Off to the GT home screen once the logo has played (or was skipped).
+    void home() {
+        if (leaving) return;
+        leaving = true;
+        try {
+            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+        } catch (RuntimeException e) { /* stays on whatever was open */ }
+        finish();
+    }
 
     @Override
     protected void onCreate(Bundle b) {
@@ -82,11 +93,11 @@ public class IntroActivity extends Activity implements SurfaceHolder.Callback {
             mp.setDataSource(file(this).getAbsolutePath());
             mp.setDisplay(holder);
             mp.setOnCompletionListener(m -> h.postDelayed(done, 400));
-            mp.setOnErrorListener((m, what, extra) -> { finish(); return true; });
+            mp.setOnErrorListener((m, what, extra) -> { home(); return true; });
             mp.prepare();
             mp.start();
         } catch (Exception e) {
-            finish();
+            home();
         }
     }
 
@@ -101,7 +112,7 @@ public class IntroActivity extends Activity implements SurfaceHolder.Callback {
 
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent e) {
-        finish(); // any key skips it
+        home(); // any key skips it
         return true;
     }
 

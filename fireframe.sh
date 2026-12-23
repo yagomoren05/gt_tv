@@ -102,6 +102,11 @@ home_on() {
     *) tv settings put secure enabled_accessibility_services "$cur:$SVC" ;;
   esac
   tv settings put secure accessibility_enabled 1
+  # Android TV and Google TV (Xiaomi too): FireFrame becomes the home screen the TV opens by itself, also after
+  # standby. The one it had is noted on the TV so undo can give it back. Fire TV refuses this, which is fine.
+  prev=$(tv cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME 2>/dev/null | tail -1 | tr -d '\r')
+  case "$prev" in */*) [ "${prev%%/*}" != "$PKG" ] && tv "echo '$prev' > /data/local/tmp/fireframe_prev_home" ;; esac
+  tv cmd package set-home-activity $PKG/.MainActivity >/dev/null 2>&1 || true
 }
 
 home_off() {
@@ -109,6 +114,11 @@ home_off() {
   rest=$(echo "$cur" | tr ':' '\n' | grep -v -x "$SVC" | grep -v -x null | paste -sd: - || true)
   if [ -n "$rest" ]; then tv settings put secure enabled_accessibility_services "$rest"
   else tv settings delete secure enabled_accessibility_services >/dev/null; fi
+  # the TV's own home screen back as the one it opens by itself
+  prev=$(tv cat /data/local/tmp/fireframe_prev_home 2>/dev/null | tr -d '\r')
+  case "$prev" in */*) tv cmd package set-home-activity "$prev" >/dev/null 2>&1 || true ;; esac
+  tv pm clear-package-preferred-activities $PKG >/dev/null 2>&1 || true
+  tv rm -f /data/local/tmp/fireframe_prev_home
 }
 
 do_install() {
