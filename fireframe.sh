@@ -289,37 +289,46 @@ videos)
     [ -n "$prev" ] && tv settings put secure screensaver_components "$prev" && tv rm -f /data/local/tmp/fireframe_prev_dream
     echo "Videos taken off the TV, and its own screensaver is back."; exit 0
   fi
-  src=${3:-videos}
-  [ -d "$src" ] || { echo "usage: ./fireframe.sh videos <tv-ip> [folder]   (default: the videos folder)" >&2; exit 1; }
-  tmp=$(mktemp -d)
-  tv rm -rf $TVDIR; tv mkdir -p $TVDIR
-  n=0
-  for f in "$src"/*.mp4 "$src"/*.MP4 "$src"/*.mov "$src"/*.MOV "$src"/*.m4v "$src"/*.webm; do
-    [ -f "$f" ] || continue
-    n=$((n + 1)); name=$(printf 'video%02d.mp4' $n)
-    echo "Copying $(basename "$f") to the TV..."
-    # TVs have little room: with ffmpeg each video is made small first (1080p at about 5 Mbit/s, roughly 37 MB a
-    # minute, against 120 MB or more for a browser recording), with the index at the front so it starts at once.
-    # Apple's hardware encoder when there is one, which is quick; the software one otherwise.
-    if command -v ffmpeg >/dev/null && { ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v h264_videotoolbox -b:v 5M -maxrate 6M -bufsize 10M \
-           -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null \
-         || ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v libx264 -preset veryfast -crf 23 -maxrate 6M -bufsize 10M \
-           -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null; }; then
-      echo "  $(( $(wc -c < "$f") / 1048576 )) MB -> $(( $(wc -c < "$tmp/$name") / 1048576 )) MB"
-      "$ADB" -s "$IP" push "$tmp/$name" $TVDIR/$name >/dev/null; rm -f "$tmp/$name"
-    else
-      "$ADB" -s "$IP" push "$f" $TVDIR/$name >/dev/null
-    fi
-  done
-  rm -rf "$tmp"
-  [ $n -gt 0 ] || { echo "No videos (.mp4, .mov, .m4v, .webm) in $src" >&2; exit 1; }
-  tv "chmod 755 $TVDIR && chmod 644 $TVDIR/*"
+  # The app may read a USB stick (the videos in its "GT salvapantallas" folder); asked here, never on screen.
+  tv pm grant $PKG android.permission.READ_MEDIA_VIDEO 2>/dev/null
+  tv pm grant $PKG android.permission.READ_EXTERNAL_STORAGE 2>/dev/null
+  if [ "$3" = usb ]; then
+    n=$(tv "ls /storage/*/'GT salvapantallas'/ 2>/dev/null" | grep -ciE '\.(mp4|m4v|mov|webm)$')
+    echo "Videos on the USB stick: $n (they play from the stick, nothing is copied to the TV)."
+    [ "$n" -gt 0 ] || echo "Put them in a folder called 'GT salvapantallas' at the top of the stick, with the stick in the TV."
+  else
+    src=${3:-videos}
+    [ -d "$src" ] || { echo "usage: ./fireframe.sh videos <tv-ip> [folder]   (default: the videos folder)" >&2; exit 1; }
+    tmp=$(mktemp -d)
+    tv rm -rf $TVDIR; tv mkdir -p $TVDIR
+    n=0
+    for f in "$src"/*.mp4 "$src"/*.MP4 "$src"/*.mov "$src"/*.MOV "$src"/*.m4v "$src"/*.webm; do
+      [ -f "$f" ] || continue
+      n=$((n + 1)); name=$(printf 'video%02d.mp4' $n)
+      echo "Copying $(basename "$f") to the TV..."
+      # TVs have little room: with ffmpeg each video is made small first (1080p at about 5 Mbit/s, roughly 37 MB a
+      # minute, against 120 MB or more for a browser recording), with the index at the front so it starts at once.
+      # Apple's hardware encoder when there is one, which is quick; the software one otherwise.
+      if command -v ffmpeg >/dev/null && { ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v h264_videotoolbox -b:v 5M -maxrate 6M -bufsize 10M \
+             -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null \
+           || ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v libx264 -preset veryfast -crf 23 -maxrate 6M -bufsize 10M \
+             -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null; }; then
+        echo "  $(( $(wc -c < "$f") / 1048576 )) MB -> $(( $(wc -c < "$tmp/$name") / 1048576 )) MB"
+        "$ADB" -s "$IP" push "$tmp/$name" $TVDIR/$name >/dev/null; rm -f "$tmp/$name"
+      else
+        "$ADB" -s "$IP" push "$f" $TVDIR/$name >/dev/null
+      fi
+    done
+    rm -rf "$tmp"
+    [ $n -gt 0 ] || { echo "No videos (.mp4, .mov, .m4v, .webm) in $src" >&2; exit 1; }
+    tv "chmod 755 $TVDIR && chmod 644 $TVDIR/*"
+  fi
   # FireFrame's screensaver becomes the TV's; the one it had is noted so --clear can give it back
   cur=$(tv settings get secure screensaver_components)
   case "$cur" in *"$PKG"*) ;; *) tv "echo '$cur' > /data/local/tmp/fireframe_prev_dream" ;; esac
   tv settings put secure screensaver_components $PKG/.IdleDream
   tv settings put secure screensaver_enabled 1
-  echo "$n videos on the TV. They are the screensaver now (FireFrame's screensaver and the idle screen)."
+  echo "Screensaver now: $(tv settings get secure screensaver_components)  (it should say $PKG/.IdleDream)"
   echo "Space left on the TV: $(tv df -h /data | awk 'NR==2{print $4}')"
   ;;
 
