@@ -296,10 +296,16 @@ videos)
   n=0
   for f in "$src"/*.mp4 "$src"/*.MP4 "$src"/*.mov "$src"/*.MOV "$src"/*.m4v "$src"/*.webm; do
     [ -f "$f" ] || continue
-    n=$((n + 1)); name=$(printf 'video%02d.%s' $n "$(echo "${f##*.}" | tr 'A-Z' 'a-z')")
+    n=$((n + 1)); name=$(printf 'video%02d.mp4' $n)
     echo "Copying $(basename "$f") to the TV..."
-    # Browser recordings can have the index at the end: rewritten (not re-encoded) so the TV can start them at once.
-    if command -v ffmpeg >/dev/null && ffmpeg -v error -y -i "$f" -c copy -movflags +faststart "$tmp/$name" 2>/dev/null; then
+    # TVs have little room: with ffmpeg each video is made small first (1080p at about 5 Mbit/s, roughly 37 MB a
+    # minute, against 120 MB or more for a browser recording), with the index at the front so it starts at once.
+    # Apple's hardware encoder when there is one, which is quick; the software one otherwise.
+    if command -v ffmpeg >/dev/null && { ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v h264_videotoolbox -b:v 5M -maxrate 6M -bufsize 10M \
+           -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null \
+         || ffmpeg -v error -y -i "$f" -vf "scale='min(1920,iw)':-2" -c:v libx264 -preset veryfast -crf 23 -maxrate 6M -bufsize 10M \
+           -c:a aac -b:a 128k -movflags +faststart "$tmp/$name" 2>/dev/null; }; then
+      echo "  $(( $(wc -c < "$f") / 1048576 )) MB -> $(( $(wc -c < "$tmp/$name") / 1048576 )) MB"
       "$ADB" -s "$IP" push "$tmp/$name" $TVDIR/$name >/dev/null; rm -f "$tmp/$name"
     else
       "$ADB" -s "$IP" push "$f" $TVDIR/$name >/dev/null
@@ -314,6 +320,7 @@ videos)
   tv settings put secure screensaver_components $PKG/.IdleDream
   tv settings put secure screensaver_enabled 1
   echo "$n videos on the TV. They are the screensaver now (FireFrame's screensaver and the idle screen)."
+  echo "Space left on the TV: $(tv df -h /data | awk 'NR==2{print $4}')"
   ;;
 
 wallpaper)
