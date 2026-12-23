@@ -5,3 +5,5 @@ disabled.txt
 # Local only: the 3D render and personal photos. Never committed.
 app/assets/private/*
 !app/assets/private/README.md
+# Your own screensaver videos (see fireframe.sh videos). Never committed.
+videos/

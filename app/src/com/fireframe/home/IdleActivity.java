@@ -23,10 +23,12 @@ public class IdleActivity extends Activity {
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         // offset: start this many seconds into the show (for checking scenes), scene: start at that scene
         float off = getIntent().getFloatExtra("offset", 0f) + getIntent().getIntExtra("scene", 0) * SCENE;
-        Show v = new Show(this, off);
+        final Show v = new Show(this, off);
         v.setSystemUiVisibility(View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN
             | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
-        setContentView(v);
+        // your own videos, when "fireframe.sh videos" has put some on the TV; the drawn show otherwise
+        if (Videos.list().length > 0) setContentView(Videos.player(this, () -> setContentView(v)));
+        else setContentView(v);
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent e) {

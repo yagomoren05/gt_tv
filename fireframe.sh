@@ -278,6 +278,44 @@ debloat)
   fi
   ;;
 
+videos)
+  # Your own videos as the screensaver: the TV gets exactly the videos in the folder (default: ./videos, which is
+  # never committed). ./fireframe.sh videos <tv-ip> --clear takes them all off again.
+  TVDIR=/data/local/tmp/fireframe-videos
+  connect
+  if [ "$3" = --clear ]; then
+    tv rm -rf $TVDIR
+    prev=$(tv cat /data/local/tmp/fireframe_prev_dream 2>/dev/null)
+    [ -n "$prev" ] && tv settings put secure screensaver_components "$prev" && tv rm -f /data/local/tmp/fireframe_prev_dream
+    echo "Videos taken off the TV, and its own screensaver is back."; exit 0
+  fi
+  src=${3:-videos}
+  [ -d "$src" ] || { echo "usage: ./fireframe.sh videos <tv-ip> [folder]   (default: the videos folder)" >&2; exit 1; }
+  tmp=$(mktemp -d)
+  tv rm -rf $TVDIR; tv mkdir -p $TVDIR
+  n=0
+  for f in "$src"/*.mp4 "$src"/*.MP4 "$src"/*.mov "$src"/*.MOV "$src"/*.m4v "$src"/*.webm; do
+    [ -f "$f" ] || continue
+    n=$((n + 1)); name=$(printf 'video%02d.%s' $n "$(echo "${f##*.}" | tr 'A-Z' 'a-z')")
+    echo "Copying $(basename "$f") to the TV..."
+    # Browser recordings can have the index at the end: rewritten (not re-encoded) so the TV can start them at once.
+    if command -v ffmpeg >/dev/null && ffmpeg -v error -y -i "$f" -c copy -movflags +faststart "$tmp/$name" 2>/dev/null; then
+      "$ADB" -s "$IP" push "$tmp/$name" $TVDIR/$name >/dev/null; rm -f "$tmp/$name"
+    else
+      "$ADB" -s "$IP" push "$f" $TVDIR/$name >/dev/null
+    fi
+  done
+  rm -rf "$tmp"
+  [ $n -gt 0 ] || { echo "No videos (.mp4, .mov, .m4v, .webm) in $src" >&2; exit 1; }
+  tv "chmod 755 $TVDIR && chmod 644 $TVDIR/*"
+  # FireFrame's screensaver becomes the TV's; the one it had is noted so --clear can give it back
+  cur=$(tv settings get secure screensaver_components)
+  case "$cur" in *"$PKG"*) ;; *) tv "echo '$cur' > /data/local/tmp/fireframe_prev_dream" ;; esac
+  tv settings put secure screensaver_components $PKG/.IdleDream
+  tv settings put secure screensaver_enabled 1
+  echo "$n videos on the TV. They are the screensaver now (FireFrame's screensaver and the idle screen)."
+  ;;
+
 wallpaper)
   [ -e "$3" ] || { echo "usage: ./fireframe.sh wallpaper <tv-ip> photo.jpg|folder [--slideshow <minutes>]" >&2; exit 1; }
   connect
@@ -369,7 +407,10 @@ undo)
     tv am force-stop $PKG >/dev/null 2>&1
   fi
   echo "Home button goes to Amazon's home screen again."
-  if [ "$3" = --uninstall ]; then "$ADB" -s "$IP" uninstall $PKG >/dev/null && echo "FireFrame removed."; fi
+  if [ "$3" = --uninstall ]; then
+    "$ADB" -s "$IP" uninstall $PKG >/dev/null && echo "FireFrame removed."
+    tv rm -rf /data/local/tmp/fireframe-videos
+  fi
   ;;
 
 memory) connect; memory ;;
