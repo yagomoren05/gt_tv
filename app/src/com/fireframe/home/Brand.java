@@ -30,8 +30,16 @@ final class Brand extends View {
         Chrome.image(c, "brand/site/techtower.png", 150, 226, 680, 626, 255);
 
         layout(ui);
+        ui.p.setStyle(Paint.Style.FILL);
+        ui.p.setColor(0x66cfbd98);
+        c.drawRoundRect(new RectF(1264, 278, 1408, 322), 22, 22, ui.p);
+        ui.p.setStyle(Paint.Style.STROKE);
+        ui.p.setStrokeWidth(1.5f);
+        ui.p.setColor(0x9ab49a63);
+        c.drawRoundRect(new RectF(1264, 278, 1408, 322), 22, 22, ui.p);
+        ui.p.setStyle(Paint.Style.FILL);
         ui.caps(c, "EST. 1885", 1404, 310, 25, Chrome.INK, 4, Paint.Align.RIGHT);
-        ui.rect(c, 706, 333, 1398, 335, Chrome.GOLD);
+        ui.rect(c, 706, 332, 1398, 336, Chrome.GOLD);
         for (int i = 0; i < TITLE.length(); i++) {
             if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue; // Buzz has the T
             letter(c, ui, TITLE.charAt(i), LX[i], lbase, lsize, i >= T_AT);
@@ -40,10 +48,10 @@ final class Brand extends View {
         ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
         ui.caps(c, "RAMBLIN' RECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
 
-        ui.rect(c, 1438, 260, 1440, 574, 0x668f7b55);
+        ui.rect(c, 1437, 260, 1441, 574, Chrome.GOLD);
         chapterShield(c);
         ui.caps(c, "SINCE 1961", 1611, 600, 22, Chrome.INK, 5, Paint.Align.CENTER);
-        ui.rect(c, 690, 658, 1230, 660, 0x668f7b55);
+        ui.rect(c, 690, 658, 1230, 662, 0x9ab49a63);
         c.restore();
     }
 
@@ -104,9 +112,9 @@ final class Brand extends View {
         shield.offset(-8, -8);
         p.setColor(Chrome.PAPER2);
         c.drawPath(shield, p);
-        p.setColor(Chrome.INK);
+        p.setColor(Chrome.GOLD);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(2.5f);
+        p.setStrokeWidth(4f);
         c.drawPath(shield, p);
         p.setStyle(Paint.Style.FILL);
         Chrome.image(c, Chrome.reck(), 1488, 280, 1734, 500, 255);
