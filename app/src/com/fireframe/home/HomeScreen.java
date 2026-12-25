@@ -203,7 +203,8 @@ public class HomeScreen extends FrameLayout {
         wallFade.setAlpha(0f);
         root.addView(wallFade, new FrameLayout.LayoutParams(-1, -1));
         View scrim = new View(ctx);
-        scrim.setBackgroundColor(Chrome.PURPLE3);
+        scrim.setBackgroundColor(Chrome.PAPER);
+        scrim.setAlpha(0.94f);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, px(202)));
 
         brand = new Brand(this);
@@ -226,6 +227,7 @@ public class HomeScreen extends FrameLayout {
 
         clock = new TextView(ctx);
         style(clock, 66, medium);
+        clock.setTextColor(Chrome.INK);
         // GT TV: the Georgia Tech logo in the top left corner, like a channel's logo; the clock sits beside it.
         View gtLogo = new View(ctx) {
             @Override protected void onDraw(Canvas c) { Chrome.image(c, "brand/site/gt-paper.png", 0, 0, getWidth(), getHeight(), 255); }
@@ -236,24 +238,24 @@ public class HomeScreen extends FrameLayout {
         // Under the clock: the date and the weather, if they're turned on in the settings.
         dateLine = new TextView(ctx);
         style(dateLine, 30, Chrome.COND_M);
-        dateLine.setTextColor(Chrome.GOLD2);
+        dateLine.setTextColor(Chrome.PURPLE);
         dateLine.setVisibility(View.GONE);
         base.addView(dateLine, at(302, 140, -2, -2));
 
         // Top right: night mode (when turned on in the settings), wallpaper, all apps, settings.
-        moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
+        moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
             @Override public void onClick(View v) { look.toggleNight(); }
         });
-        gamesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_GAMES), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 2, new View.OnClickListener() {
+        gamesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_GAMES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 2, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(GamesActivity.class); }
         });
-        moviesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_MOVIES), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 3, new View.OnClickListener() {
+        moviesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_MOVIES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 3, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(MoviesActivity.class); }
         });
-        partyBtn = addIconView(new HudIcon(this, QuickMenu.HUD_PARTY), 1920 - 140 - 76 * 4 - 24 * 3 - 100, new View.OnClickListener() {
+        partyBtn = addIconView(new HudIcon(this, QuickMenu.HUD_PARTY, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(PartyActivity.class); }
         });
-        vpnBtn = addIconView(new HudIcon(this, QuickMenu.HUD_VPN), 1920 - 140 - 76 * 4 - 24 * 3, new View.OnClickListener() {
+        vpnBtn = addIconView(new HudIcon(this, QuickMenu.HUD_VPN, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3, new View.OnClickListener() {
             @Override public void onClick(View v) { toggleVpn(); }
         });
         refreshVpn();
@@ -266,6 +268,10 @@ public class HomeScreen extends FrameLayout {
         settingsBtn = addIcon("settings", 1920 - 140 - 76, new View.OnClickListener() {
             @Override public void onClick(View v) { openSettingsMenu(v); }
         });
+        for (View v : new View[] {imageBtn, gridBtn, settingsBtn}) {
+            View child = ((FrameLayout) v).getChildAt(0);
+            if (child instanceof ImageView) ((ImageView) child).setColorFilter(Chrome.PURPLE);
+        }
         applyServerFeatures();
 
         caption = new TextView(ctx);
@@ -282,8 +288,8 @@ public class HomeScreen extends FrameLayout {
             @Override protected void onDraw(Canvas c) {
                 c.save();
                 c.scale(s, s);
-                ui.rect(c, 0, 0, 1920, 64, Chrome.PURPLE2);
-                Chrome.hints(c, ui, dock.isEmpty() ? "OK  ADD APPS" : "OK  OPEN      HOLD OK  MOVE", 30);
+                ui.rect(c, 0, 0, 1920, 64, Chrome.GOLD2);
+                Chrome.hints(c, ui, dock.isEmpty() ? "OK  ADD APPS" : "OK  OPEN      HOLD OK  MOVE", 30, true);
                 c.restore();
             }
         };
