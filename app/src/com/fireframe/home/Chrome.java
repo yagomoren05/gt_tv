@@ -334,7 +334,7 @@ final class Chrome {
             }
             if (g < groups.length - 1) {
                 x += 30;
-                if (draw) diamond(c, ui, x, cy, 5, light ? GOLD : GOLD);
+                if (draw) diamond(c, ui, x, cy, 5, GOLD);
                 x += 30;
             }
         }
