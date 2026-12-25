@@ -107,6 +107,23 @@ final class Chrome {
         margins(c, ui);
     }
 
+    // Light Georgia Tech treatment for the default home artwork: warm paper, bold gold rails,
+    // and navy used for the small framing details. Other launcher pages keep their dark canvas.
+    static void brandBackground(Canvas c, Ui ui) {
+        ui.rect(c, 0, 0, Ui.W, Ui.H, PAPER2);
+        ui.rect(c, 0, 0, Ui.W, 13, GOLD2);
+        ui.rect(c, 0, Ui.H - 13, Ui.W, Ui.H, GOLD2);
+        ui.rect(c, 36, 0, 41, Ui.H, GOLD);
+        ui.rect(c, Ui.W - 41, 0, Ui.W - 36, Ui.H, GOLD);
+        ui.rect(c, 48, 0, 50, Ui.H, INK);
+        ui.rect(c, Ui.W - 50, 0, Ui.W - 48, Ui.H, INK);
+        // Fine paper grain without the dark crest pattern used behind white text on other pages.
+        for (int y = 44; y < Ui.H; y += 84) {
+            ui.rect(c, 63, y, 72, y + 2, 0x22b3a369);
+            ui.rect(c, Ui.W - 72, y + 34, Ui.W - 63, y + 36, 0x22b3a369);
+        }
+    }
+
     // Two ink rules down each edge, with the purple and gold tab sitting on them.
     static void margins(Canvas c, Ui ui) {
         int rule = 0x99000000;
@@ -289,12 +306,16 @@ final class Chrome {
     // The bottom line of every screen. The text is groups split by six spaces, each group being
     // the key names, two spaces, then what they do, e.g. "UP DOWN  GAME      OK  START".
     static void hints(Canvas c, Ui ui, String s, float cy) {
-        if (s == null || s.length() == 0) return;
-        float total = hintsRow(c, ui, s, 0, cy, false);
-        hintsRow(c, ui, s, Ui.W / 2f - total / 2, cy, true);
+        hints(c, ui, s, cy, false);
     }
 
-    private static float hintsRow(Canvas c, Ui ui, String s, float x0, float cy, boolean draw) {
+    static void hints(Canvas c, Ui ui, String s, float cy, boolean light) {
+        if (s == null || s.length() == 0) return;
+        float total = hintsRow(c, ui, s, 0, cy, false, light);
+        hintsRow(c, ui, s, Ui.W / 2f - total / 2, cy, true, light);
+    }
+
+    private static float hintsRow(Canvas c, Ui ui, String s, float x0, float cy, boolean draw, boolean light) {
         float x = x0;
         String[] groups = s.trim().split("\\s{4,}");
         for (int g = 0; g < groups.length; g++) {
@@ -304,16 +325,16 @@ final class Chrome {
             if (sep > 0) { keys = grp.substring(0, sep); label = grp.substring(sep).trim(); }
             for (String k : keys.trim().split(" +")) {
                 if (isKey(k)) x += keycap(c, ui, k, x, cy, draw) + 8;
-                else { if (draw) ui.caps(c, k, x, cy + 8, 22, GOLD2, 3, Paint.Align.LEFT); x += ui.capsWidth(k, 22, 3) + 8; }
+                else { if (draw) ui.caps(c, k, x, cy + 8, 22, light ? PURPLE : GOLD2, 3, Paint.Align.LEFT); x += ui.capsWidth(k, 22, 3) + 8; }
             }
             if (label.length() > 0) {
                 x += 6;
-                if (draw) ui.caps(c, label, x, cy + 9, 24, CREAM, 4, Paint.Align.LEFT);
+                if (draw) ui.caps(c, label, x, cy + 9, 24, light ? INK : CREAM, 4, Paint.Align.LEFT);
                 x += ui.capsWidth(label, 24, 4);
             }
             if (g < groups.length - 1) {
                 x += 30;
-                if (draw) diamond(c, ui, x, cy, 5, GOLD);
+                if (draw) diamond(c, ui, x, cy, 5, light ? GOLD : GOLD);
                 x += 30;
             }
         }
