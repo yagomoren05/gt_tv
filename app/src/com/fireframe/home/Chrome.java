@@ -17,7 +17,7 @@ final class Chrome {
     static final int PAPER = 0xffffffff, PAPER2 = 0xfff3f1ea, PAPER3 = 0xffd6dbd4,
         INK = 0xff0a1f33, INK2 = 0xff13304a, MUTED = 0xff54585a,
         PURPLE = 0xff003057, PURPLE2 = 0xff00233f, PURPLE3 = 0xff001a30,
-        GOLD = 0xffa9936b, GOLD2 = 0xffd2c3a2, TECH_GOLD = 0xffb3a369, CREAM = 0xffffffff;
+        GOLD = 0xffb49a63, GOLD2 = 0xffcfbd98, TECH_GOLD = 0xffb3a369, CREAM = 0xffffffff;
 
     static Typeface GREEK = Typeface.SERIF, SLAB = Typeface.SERIF, COND = Typeface.DEFAULT_BOLD, COND_M = Typeface.DEFAULT_BOLD, TEXT = Typeface.DEFAULT;
     private static Context app;
@@ -139,7 +139,7 @@ final class Chrome {
         p.setColor(0xbfffffff);
         c.drawRoundRect(new RectF(l + 1, t + 1, r - 1, b - 1), radius, radius, p);
         p.setStrokeWidth(1f);
-        p.setColor(0x389b875f);
+        p.setColor(0x9ab49a63);
         c.drawLine(l + radius, b - 1, r - radius, b - 1, p);
         p.setStyle(Paint.Style.FILL);
     }
@@ -395,11 +395,11 @@ final class Chrome {
         RectF face = new RectF(l, t - lift, r, b - lift);
         p.setColor(0x24102235);
         c.drawRoundRect(new RectF(l + 1, t + 3, r + 1, b + 3), radius, radius, p);
-        p.setColor(Ui.mix(0x50ffffff, 0xe8e5ded2, f));
+        p.setColor(Ui.mix(0x50ffffff, 0xe8e2d5b9, f));
         c.drawRoundRect(face, radius, radius, p);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(1.5f);
-        p.setColor(Ui.mix(0x9affffff, 0xffaa956c, f));
+        p.setColor(Ui.mix(0x7898a3ad, 0xffb49a63, f));
         c.drawRoundRect(new RectF(face.left + .75f, face.top + .75f, face.right - .75f, face.bottom - .75f), radius, radius, p);
         p.setStyle(Paint.Style.FILL);
     }
