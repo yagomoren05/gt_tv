@@ -789,6 +789,7 @@ public class HomeScreen extends FrameLayout {
 
     View tile(final String p, String label, int w, int h, final int where, final String folder) {
         TicketTile t = focusTile(32, 1.04f);
+        t.lightSurface = where == DOCK && campus();
         LinearLayout col = new LinearLayout(ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
@@ -811,10 +812,14 @@ public class HomeScreen extends FrameLayout {
         }
         TextView name = new TextView(ctx);
         style(name, where == DOCK ? 34 : 30, Chrome.COND_M);
+        if (t.lightSurface) name.setTextColor(Chrome.INK);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
         t.appName = name;
-        if (logo != null) t.mark = icon;
+        if (logo != null) {
+            t.mark = icon;
+            if (t.lightSurface) icon.setColorFilter(Chrome.PURPLE3);
+        }
         name.setText(label);
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 60));
@@ -931,6 +936,7 @@ public class HomeScreen extends FrameLayout {
     final class TicketTile extends FrameLayout {
         TextView appName;
         ImageView mark;
+        boolean lightSurface;
         float glow;
         ValueAnimator glowAnim;
 
@@ -961,9 +967,9 @@ public class HomeScreen extends FrameLayout {
         }
 
         private void applyGlow() {
-            if (appName != null) appName.setTextColor(Ui.mix(Chrome.CREAM, Chrome.INK, glow));
+            if (appName != null) appName.setTextColor(lightSurface ? Chrome.INK : Ui.mix(Chrome.CREAM, Chrome.INK, glow));
             if (mark != null) {
-                if (glow > .5f) mark.setColorFilter(Chrome.PURPLE3);
+                if (lightSurface || glow > .5f) mark.setColorFilter(Chrome.PURPLE3);
                 else mark.clearColorFilter();
             }
         }
