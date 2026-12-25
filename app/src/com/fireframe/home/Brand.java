@@ -25,17 +25,17 @@ final class Brand extends View {
     @Override protected void onDraw(Canvas c) {
         c.save();
         Ui.fit(c, getWidth(), getHeight());
-        Chrome.background(c, ui);
+        Chrome.brandBackground(c, ui);
         Chrome.card(c, ui, 120, 196, 1800, 630, Chrome.PAPER, 8);
-        ui.rect(c, 134, 210, 1786, 218, Chrome.TECH_GOLD);
+        ui.rect(c, 134, 210, 1786, 218, Chrome.GOLD2);
         ui.rect(c, 134, 218, 1786, 222, Color.WHITE);
         // GT TV: the Tech Tower as it is, on the left (the GT logo lives in the top left corner of the screen now)
         Chrome.image(c, "brand/site/techtower.png", 150, 226, 680, 626, 255);
 
         layout(ui);
         ui.caps(c, "EST. 1885", 1404, 310, 25, Chrome.INK, 4, Paint.Align.RIGHT);
-        ui.rect(c, 700, 336, 1404, 340, Chrome.TECH_GOLD);
-        ui.rect(c, 700, 345, 1404, 347, Chrome.TECH_GOLD);
+        ui.rect(c, 700, 336, 1404, 342, Chrome.GOLD2);
+        ui.rect(c, 700, 348, 1404, 351, Chrome.GOLD);
         for (int i = 0; i < TITLE.length(); i++) {
             if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue; // Buzz has the T
             letter(c, ui, TITLE.charAt(i), LX[i], lbase, lsize, i >= T_AT);
@@ -44,12 +44,12 @@ final class Brand extends View {
         ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
         ui.caps(c, "RAMBLIN' RECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
 
-        ui.rect(c, 1436, 244, 1438, 592, Chrome.TECH_GOLD);
+        ui.rect(c, 1436, 244, 1441, 592, Chrome.GOLD);
         chapterShield(c);
         ui.caps(c, "SINCE 1961", 1611, 600, 22, Chrome.INK, 5, Paint.Align.CENTER);
         Chrome.rule(c, ui, 120, 1800, 655, Chrome.GOLD2);
-        ui.rect(c, 120, 1016, 1800, 1019, Chrome.GOLD);
-        ui.rect(c, 120, 1023, 1800, 1025, Chrome.GOLD);
+        ui.rect(c, 120, 1016, 1800, 1021, Chrome.GOLD2);
+        ui.rect(c, 120, 1026, 1800, 1029, Chrome.GOLD);
         c.restore();
     }
 
