@@ -243,19 +243,19 @@ public class HomeScreen extends FrameLayout {
         base.addView(dateLine, at(302, 140, -2, -2));
 
         // Top right: night mode (when turned on in the settings), wallpaper, all apps, settings.
-        moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
+        moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
             @Override public void onClick(View v) { look.toggleNight(); }
         });
-        gamesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_GAMES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 2, new View.OnClickListener() {
+        gamesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_GAMES), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 2, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(GamesActivity.class); }
         });
-        moviesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_MOVIES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 3, new View.OnClickListener() {
+        moviesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_MOVIES), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 3, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(MoviesActivity.class); }
         });
-        partyBtn = addIconView(new HudIcon(this, QuickMenu.HUD_PARTY, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100, new View.OnClickListener() {
+        partyBtn = addIconView(new HudIcon(this, QuickMenu.HUD_PARTY), 1920 - 140 - 76 * 4 - 24 * 3 - 100, new View.OnClickListener() {
             @Override public void onClick(View v) { openOwn(PartyActivity.class); }
         });
-        vpnBtn = addIconView(new HudIcon(this, QuickMenu.HUD_VPN, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3, new View.OnClickListener() {
+        vpnBtn = addIconView(new HudIcon(this, QuickMenu.HUD_VPN), 1920 - 140 - 76 * 4 - 24 * 3, new View.OnClickListener() {
             @Override public void onClick(View v) { toggleVpn(); }
         });
         refreshVpn();
@@ -268,10 +268,6 @@ public class HomeScreen extends FrameLayout {
         settingsBtn = addIcon("settings", 1920 - 140 - 76, new View.OnClickListener() {
             @Override public void onClick(View v) { openSettingsMenu(v); }
         });
-        for (View v : new View[] {imageBtn, gridBtn, settingsBtn}) {
-            View child = ((FrameLayout) v).getChildAt(0);
-            if (child instanceof ImageView) ((ImageView) child).setColorFilter(Chrome.PURPLE);
-        }
         applyServerFeatures();
 
         caption = new TextView(ctx);
