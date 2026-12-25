@@ -156,9 +156,10 @@ final class Ui {
 
     static int mix(int a, int b, float t) {
         t = Math.max(0, Math.min(1, t));
+        int alpha = (int) (Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * t);
         int r = (int) (Color.red(a) + (Color.red(b) - Color.red(a)) * t);
         int g = (int) (Color.green(a) + (Color.green(b) - Color.green(a)) * t);
         int bl = (int) (Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
-        return Color.rgb(r, g, bl);
+        return Color.argb(alpha, r, g, bl);
     }
 }
