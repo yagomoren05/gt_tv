@@ -6,9 +6,7 @@ import android.view.View;
 // Screen printed in the same 1920 by 1080 coordinates as the launcher.
 final class Brand extends View {
     static final String KEY = "north_avenue";
-    // Mostly Lambda Chi purple, green and gold now, with Tech gold. Navy is gone from the screen.
-    // NAVY keeps its name but is the deep purple band behind the lettering.
-    // Georgia Tech: Navy, Tech Gold, Buzz Gold and white. PURPLE is navy, GREEN is GT Bold Blue.
+    // Georgia Tech navy, white and gold. PURPLE and GREEN keep their inherited names for compatibility.
     static final int NAVY = 0xff003057, GOLD = 0xffb3a369, PAPER = 0xffffffff,
         INK = 0xff0a1f33, PANEL = 0xff0b3a5c, SELECTED = 0xff3a5dae,
         PURPLE = 0xff003057, GREEN = 0xff3a5dae, YELLOW = 0xffeaaa00,
