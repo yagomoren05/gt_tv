@@ -24,10 +24,6 @@ final class HudIcon extends View {
     }
 
     HudIcon(HomeScreen s, int kind) {
-        this(s, kind, 0xFFFFFFFF);
-    }
-
-    HudIcon(HomeScreen s, int kind, int color) {
         super(s.ctx);
         this.s = s;
         this.kind = kind;
@@ -35,11 +31,9 @@ final class HudIcon extends View {
         line.setStrokeWidth(Math.max(2, s.px(3.5f)));
         line.setStrokeCap(Paint.Cap.ROUND);
         line.setStrokeJoin(Paint.Join.ROUND);
-        line.setColor(color);
+        line.setColor(0xFFFFFFFF);
         if (kind == QuickMenu.HUD_APPS) bmp = s.bitmap("ui/grid_view.png");
         if (kind == QuickMenu.HUD_SETTINGS) bmp = s.bitmap("ui/settings.png");
-        if (bmp != null && color != 0xFFFFFFFF)
-            line.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
     }
 
     @Override
