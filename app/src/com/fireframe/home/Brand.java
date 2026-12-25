@@ -24,16 +24,14 @@ final class Brand extends View {
         c.save();
         Ui.fit(c, getWidth(), getHeight());
         Chrome.brandBackground(c, ui);
-        Chrome.card(c, ui, 120, 196, 1800, 630, Chrome.PAPER, 8);
-        ui.rect(c, 134, 210, 1786, 218, Chrome.GOLD2);
-        ui.rect(c, 134, 218, 1786, 222, Color.WHITE);
+        Chrome.glassSurface(c, ui, 92, 38, 1828, 174, 34);
+        Chrome.glassSurface(c, ui, 120, 196, 1800, 630, 38);
         // GT TV: the Tech Tower as it is, on the left (the GT logo lives in the top left corner of the screen now)
         Chrome.image(c, "brand/site/techtower.png", 150, 226, 680, 626, 255);
 
         layout(ui);
         ui.caps(c, "EST. 1885", 1404, 310, 25, Chrome.INK, 4, Paint.Align.RIGHT);
-        ui.rect(c, 700, 336, 1404, 342, Chrome.GOLD2);
-        ui.rect(c, 700, 348, 1404, 351, Chrome.GOLD);
+        ui.rect(c, 706, 333, 1398, 335, Chrome.GOLD);
         for (int i = 0; i < TITLE.length(); i++) {
             if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue; // Buzz has the T
             letter(c, ui, TITLE.charAt(i), LX[i], lbase, lsize, i >= T_AT);
@@ -42,17 +40,15 @@ final class Brand extends View {
         ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
         ui.caps(c, "RAMBLIN' RECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
 
-        ui.rect(c, 1436, 244, 1441, 592, Chrome.GOLD);
+        ui.rect(c, 1438, 260, 1440, 574, 0x668f7b55);
         chapterShield(c);
         ui.caps(c, "SINCE 1961", 1611, 600, 22, Chrome.INK, 5, Paint.Align.CENTER);
-        Chrome.rule(c, ui, 120, 1800, 655, Chrome.GOLD2);
-        ui.rect(c, 120, 1016, 1800, 1021, Chrome.GOLD2);
-        ui.rect(c, 120, 1026, 1800, 1029, Chrome.GOLD);
+        ui.rect(c, 690, 658, 1230, 660, 0x668f7b55);
         c.restore();
     }
 
 
-    // ---- The name: block letters with a hard extrusion, like lettering on a varsity jacket ----
+    // ---- The name: a clean, flat wordmark with discreet navy and champagne contrast ----
     static final String TITLE = "GEORGIA TECH";
     static final int T_AT = 8; // index of the T in TECH, the one Buzz walks off with
     static final float[] LX = new float[TITLE.length()];
@@ -63,44 +59,33 @@ final class Brand extends View {
     static void layout(Ui ui) {
         if (lsize > 0) return;
         float track = 5, raw = 0;
-        for (int i = 0; i < TITLE.length(); i++) raw += ui.width(TITLE.substring(i, i + 1), 100, Chrome.SLAB);
+        for (int i = 0; i < TITLE.length(); i++) raw += ui.width(TITLE.substring(i, i + 1), 100, Chrome.COND);
         lsize = Math.min(100, 100 * (690 - track * (TITLE.length() - 1)) / raw);
         float x = 700;
         for (int i = 0; i < TITLE.length(); i++) {
             LX[i] = x;
-            x += ui.width(TITLE.substring(i, i + 1), lsize, Chrome.SLAB) + track;
+            x += ui.width(TITLE.substring(i, i + 1), lsize, Chrome.COND) + track;
         }
         lbase = 408 + lsize * .34f;
-        tW = ui.width("T", lsize, Chrome.SLAB);
+        tW = ui.width("T", lsize, Chrome.COND);
         Rect r = new Rect();
-        ui.p.setTypeface(Chrome.SLAB);
+        ui.p.setTypeface(Chrome.COND);
         ui.p.setTextSize(lsize);
         ui.p.getTextBounds("T", 0, 1, r);
         tCap = r.height();
     }
 
-    // One letter: ink outline round the whole solid, a flat extrusion down and to the right, the face on top.
-    // GEORGIA is purple with a gold extrusion, TECH is gold with a purple one.
+    // Georgia is navy; Tech is a muted champagne gold.
     static void letter(Canvas c, Ui ui, char ch, float x, float base, float size, boolean tech) {
         Paint p = ui.p;
         String s = String.valueOf(ch);
-        float depth = Math.max(3, size * 0.052f), outline = Math.max(2f, size * 0.042f);
-        int face = tech ? Chrome.GOLD : Chrome.PURPLE, side = tech ? Chrome.PURPLE2 : Chrome.GOLD2;
-        p.setTypeface(Chrome.SLAB);
+        int face = tech ? Chrome.GOLD : Chrome.PURPLE;
+        p.setTypeface(Chrome.COND);
         p.setTextSize(size);
         p.setTextAlign(Paint.Align.LEFT);
-        p.setStrokeJoin(Paint.Join.ROUND);
-        // the thin ink line round the whole solid, extrusion included
-        p.setStyle(Paint.Style.FILL_AND_STROKE);
-        p.setStrokeWidth(outline);
-        p.setColor(Chrome.INK);
-        for (float k = depth; k >= 0; k -= 1) c.drawText(s, x + k, base + k, p);
         p.setStyle(Paint.Style.FILL);
-        p.setColor(side);
-        for (float k = depth; k >= 1; k -= 1) c.drawText(s, x + k, base + k, p);
         p.setColor(face);
         c.drawText(s, x, base, p);
-        p.setStrokeWidth(1);
     }
 
     private void chapterShield(Canvas c) {
@@ -113,7 +98,7 @@ final class Brand extends View {
         shield.close();
         Paint p = ui.p;
         p.setStyle(Paint.Style.FILL);
-        p.setColor(0xff0b0612);
+        p.setColor(0x260a1f33);
         shield.offset(8, 8);
         c.drawPath(shield, p);
         shield.offset(-8, -8);
@@ -121,7 +106,7 @@ final class Brand extends View {
         c.drawPath(shield, p);
         p.setColor(Chrome.INK);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(5);
+        p.setStrokeWidth(2.5f);
         c.drawPath(shield, p);
         p.setStyle(Paint.Style.FILL);
         Chrome.image(c, Chrome.reck(), 1488, 280, 1734, 500, 255);
