@@ -17,7 +17,7 @@ final class Chrome {
     static final int PAPER = 0xffffffff, PAPER2 = 0xfff3f1ea, PAPER3 = 0xffd6dbd4,
         INK = 0xff0a1f33, INK2 = 0xff13304a, MUTED = 0xff54585a,
         PURPLE = 0xff003057, PURPLE2 = 0xff00233f, PURPLE3 = 0xff001a30,
-        GOLD = 0xffb3a369, GOLD2 = 0xffeaaa00, TECH_GOLD = 0xffb3a369, CREAM = 0xffffffff;
+        GOLD = 0xffa9936b, GOLD2 = 0xffd2c3a2, TECH_GOLD = 0xffb3a369, CREAM = 0xffffffff;
 
     static Typeface GREEK = Typeface.SERIF, SLAB = Typeface.SERIF, COND = Typeface.DEFAULT_BOLD, COND_M = Typeface.DEFAULT_BOLD, TEXT = Typeface.DEFAULT;
     private static Context app;
@@ -107,21 +107,41 @@ final class Chrome {
         margins(c, ui);
     }
 
-    // Light Georgia Tech treatment for the default home artwork: warm paper, bold gold rails,
-    // and navy used for the small framing details. Other launcher pages keep their dark canvas.
+    // Translucent paper over the selected wallpaper, with restrained champagne accents.
     static void brandBackground(Canvas c, Ui ui) {
-        ui.rect(c, 0, 0, Ui.W, Ui.H, PAPER2);
-        ui.rect(c, 0, 0, Ui.W, 13, GOLD2);
-        ui.rect(c, 0, Ui.H - 13, Ui.W, Ui.H, GOLD2);
-        ui.rect(c, 36, 0, 41, Ui.H, GOLD);
-        ui.rect(c, Ui.W - 41, 0, Ui.W - 36, Ui.H, GOLD);
-        ui.rect(c, 48, 0, 50, Ui.H, INK);
-        ui.rect(c, Ui.W - 50, 0, Ui.W - 48, Ui.H, INK);
-        // Fine paper grain without the dark crest pattern used behind white text on other pages.
-        for (int y = 44; y < Ui.H; y += 84) {
-            ui.rect(c, 63, y, 72, y + 2, 0x22b3a369);
-            ui.rect(c, Ui.W - 72, y + 34, Ui.W - 63, y + 36, 0x22b3a369);
-        }
+        Paint p = ui.p;
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(new LinearGradient(0, 0, Ui.W, Ui.H,
+                new int[] {0xd9f4f6f7, 0xcdf2efe9, 0xd4e9edf2}, null, Shader.TileMode.CLAMP));
+        c.drawRect(0, 0, Ui.W, Ui.H, p);
+        p.setShader(null);
+        // A quiet ambient glint gives the wallpaper a soft, layered finish without a bright overlay.
+        p.setShader(new RadialGradient(1480, 230, 680,
+                new int[] {0x28ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
+        c.drawRect(760, 0, Ui.W, 840, p);
+        p.setShader(null);
+    }
+
+    // Frosted surface with a soft lift, translucent fill and fine top/bottom reflections.
+    static void glassSurface(Canvas c, Ui ui, float l, float t, float r, float b, float radius) {
+        Paint p = ui.p;
+        RectF box = new RectF(l, t, r, b);
+        p.setStyle(Paint.Style.FILL);
+        p.setShader(null);
+        p.setColor(0x1c102235);
+        c.drawRoundRect(new RectF(l, t + 10, r, b + 10), radius, radius, p);
+        p.setShader(new LinearGradient(0, t, 0, b,
+                new int[] {0xe8ffffff, 0xd9fbfcfd, 0xc8f7f5f0}, null, Shader.TileMode.CLAMP));
+        c.drawRoundRect(box, radius, radius, p);
+        p.setShader(null);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(2f);
+        p.setColor(0xbfffffff);
+        c.drawRoundRect(new RectF(l + 1, t + 1, r - 1, b - 1), radius, radius, p);
+        p.setStrokeWidth(1f);
+        p.setColor(0x389b875f);
+        c.drawLine(l + radius, b - 1, r - radius, b - 1, p);
+        p.setStyle(Paint.Style.FILL);
     }
 
     // Two ink rules down each edge, with the purple and gold tab sitting on them.
@@ -361,7 +381,7 @@ final class Chrome {
         if (logo != null) image(c, logo, l + w * 0.12f, top + h * 0.1f, r - w * 0.12f, top + k - h * 0.05f, 255);
     }
 
-    // Unlabelled ticket for Android views whose children supply the artwork.
+    // Translucent rounded tile for launcher icons and quick-menu choices.
     static void tileFace(Canvas c, Ui ui, float w, float h, boolean focused, boolean goldFace) {
         tileFace(c, ui, w, h, focused ? 1f : 0f, goldFace);
     }
@@ -369,27 +389,18 @@ final class Chrome {
     // f is how focused the tile is, 0 to 1, so it can fade in with the icon lifting.
     static void tileFace(Canvas c, Ui ui, float w, float h, float f, boolean goldFace) {
         float l = 6, t = 4, r = w - 8, b = h - 8;
-        float side = Math.min(11, h * .09f);
-        ticketShape(r - l, b - t, l, t);
         Paint p = ui.p;
         p.setStyle(Paint.Style.FILL);
-        c.save();
-        c.translate(3 + 4 * f, 3 + 5 * f);
-        p.setColor(0xff0b0612);
-        c.drawPath(path, p);
-        c.restore();
-        p.setColor(Ui.mix(PURPLE, GOLD2, f));
-        c.drawPath(path, p);
-        c.save();
-        c.clipPath(path);
-        if (f > .01f && !goldFace) ui.rect(c, l + side, t + side, r - side, b - side, Ui.mix(PURPLE, PURPLE3, f));
-        int ink = Ui.mix(GOLD, INK, f);
-        ui.frame(c, l + 6, t + 6, r - 6, b - 6, ink, 2 + f);
-        if (f > .5f && h > 140) {
-            p.setStyle(Paint.Style.FILL);
-            p.setColor(goldFace ? INK : GOLD2);
-            for (float y = t + 18; y < b - 14; y += 10) c.drawCircle(l + 19, y, 1.6f, p);
-        }
-        c.restore();
+        float lift = 2 * f, radius = Math.min(22, h * .13f);
+        RectF face = new RectF(l, t - lift, r, b - lift);
+        p.setColor(0x24102235);
+        c.drawRoundRect(new RectF(l + 1, t + 3, r + 1, b + 3), radius, radius, p);
+        p.setColor(Ui.mix(0x50ffffff, 0xe8e5ded2, f));
+        c.drawRoundRect(face, radius, radius, p);
+        p.setStyle(Paint.Style.STROKE);
+        p.setStrokeWidth(1.5f);
+        p.setColor(Ui.mix(0x9affffff, 0xffaa956c, f));
+        c.drawRoundRect(new RectF(face.left + .75f, face.top + .75f, face.right - .75f, face.bottom - .75f), radius, radius, p);
+        p.setStyle(Paint.Style.FILL);
     }
 }
