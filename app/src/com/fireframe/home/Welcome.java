@@ -60,10 +60,10 @@ final class Welcome {
                 "Shows the name under each app: always, only under the selected app, or never. Default: Always.",
                 new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
         new Step("hud", "Quick menu (Beta)",
-                "A long press on Home opens FireFrame's own quick menu (Profiles, Apps, Sleep, Mirror display, Settings) instead of Amazon's. It is new: Amazon's menu may show for a moment before it. With it off, Amazon's menu stays as it is. Default: Off.",
+                "On Fire TV, a long press on Home can open FireFrame's quick menu instead of Amazon's (Profiles, Apps, Sleep, Mirror display, Settings). On Android TV and Google TV this option does not replace the system Home menu. Default: Off.",
                 new String[] {"off", "on"}, new String[] {"Off", "On"}),
-        new Step(null, "Fewer Amazon ads and less tracking",
-                "Only a computer can switch off Amazon's built-in apps, so FireFrame can't do it here. On a computer in the same network, run:\n\n./fireframe.sh setup %s\n\nIt explains each group, asks before it changes anything, and everything can be undone.",
+        new Step(null, "Optional computer setup",
+                "For wallpapers and setup options, use a computer on the same network:\n\n./fireframe.sh setup %s\n\nThe Amazon app section is only for Fire TV and is skipped on Android TV and Google TV. This app does not need Amazon apps to work.",
                 new String[] {"done"}, new String[] {"Finish"}),
     };
 

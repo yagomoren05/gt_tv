@@ -1,10 +1,10 @@
 #!/bin/sh
-# FireFrame: a clean home screen for Amazon Fire TV, installed over Wi-Fi with adb.
+# GT TV: a Georgia Tech home screen for Android TV / Google TV and Fire TV.
 #
 #   ./fireframe.sh setup     <tv-ip>             guided: explains every option and asks what you want
 #                                                (install, debloat groups, FireFrame's settings). Start here.
 #   ./fireframe.sh install   <tv-ip>             build, install, take over the Home button, open it
-#   ./fireframe.sh debloat   <tv-ip> [--dry-run] turn off Amazon ads, tracking and junk ("safe" in debloat.txt)
+#   ./fireframe.sh debloat   <tv-ip> [--dry-run] turn off Fire TV packages only (see debloat.txt)
 #   ./fireframe.sh debloat   <tv-ip> --also alexa,primevideo   also these groups from debloat.txt (or --all)
 #   ./fireframe.sh debloat   <tv-ip> --list      which packages from debloat.txt are on or off right now
 #   ./fireframe.sh debloat   <tv-ip> --restart   after turning them off, restart the TV afterwards
@@ -50,18 +50,31 @@ connect() {
       state=$("$ADB" -s "$IP" get-state 2>/dev/null || true)
     done
   fi
-  [ "$state" = device ] || { echo "Couldn't connect to $IP. Is ADB debugging on? (Settings > My Fire TV > Developer Options)" >&2; exit 1; }
+  [ "$state" = device ] || { echo "Couldn't connect to $IP. Is network ADB debugging enabled in Developer Options?" >&2; exit 1; }
   os=$(tv getprop ro.build.version.name)
   case "$os" in "Fire OS"*) ;; *) os="Android $(tv getprop ro.build.version.release)" ;; esac
   echo "Connected to $(tv getprop ro.product.model), $os"
 }
 
-# Says how well this Fire OS is known, so nobody is surprised. Fire OS 6, 7 and 8 are Android 5.1, 9 and 11.
+is_fire_os() {
+  case "$(tv getprop ro.build.version.name)" in "Fire OS"*) return 0 ;; esac
+  return 1
+}
+
+# Reports the known platform coverage for this Android TV or Fire TV.
 compat() {
   case "$(tv getprop ro.build.version.sdk)" in
     22) echo "Fire OS 6: works, with the differences in the README (FireFrame watches the system log for Home)." ;;
     28) echo "Fire OS 7: tested by the project (Fire TV Stick HD, 4K Max 1st gen)." ;;
-    30) echo "Fire OS 8: tested (Fire TV Stick 4K Plus 2025, model AFTMA08C15, Fire OS 8.1.5.8 and 8.1.8.6). Updates need one OK on the TV, since Android 11 can't install silently." ;;
+    30)
+      if [ "$(tv getprop ro.product.model)" = "MiTV-MOOR2" ]; then
+        echo "Xiaomi MiTV-MOOR2 / Android TV 11: reported installed from this repo. Firmware and feature coverage have not been recorded."
+      elif is_fire_os; then
+        echo "Fire OS 8: tested on a Fire TV Stick 4K Plus 2025 (AFTMA08C15), Fire OS 8.1.5.8 and 8.1.8.6. Updates need one OK on the TV."
+      else
+        echo "Android 11: supported as a regular launcher; this exact TV and firmware are not listed as tested."
+      fi
+      ;;
     *) echo "This Android version has not been tested. It may still work; please report what you see (Issues on GitHub)." ;;
   esac
 }
@@ -134,7 +147,7 @@ do_install() {
     tv am force-stop $PKG # READ_LOGS takes effect on the next start
   fi
   tv am start -n $PKG/.MainActivity >/dev/null 2>&1
-  echo "FireFrame is on the TV. Press Home on the remote to check it comes back."
+  echo "GT TV (FireFrame) is on the TV. Press Home on the remote to check it comes back."
 }
 
 case "$CMD" in
@@ -169,14 +182,15 @@ setup)
     done
   }
 
-  say "FireFrame setup. Every step says what an option does. Enter skips a step and changes nothing."
+  say "GT TV setup. Every step says what an option does. Enter skips a step and changes nothing."
   compat
   if ! tv pm list packages "$PKG" | grep -q -x "package:$PKG"; then
     yes "FireFrame is not on this TV yet. Install it now?" y && do_install || exit 0
   fi
 
-  say "PART 1: Amazon's built-in apps. Nothing is deleted; apps are only turned off, and 'undo' turns them back on."
   also=""
+  if is_fire_os; then
+  say "PART 1: Amazon's built-in apps. Nothing is deleted; apps are only turned off, and 'undo' turns them back on."
   group() { # group <name> <default y|n> <what> <what you lose>
     n=$(grep -v '^[[:space:]]*#' debloat.txt | while read -r g p _; do
           [ "$g" = "$1" ] && tv pm list packages -e "$p" | grep -q -x "package:$p" && echo x
@@ -206,6 +220,9 @@ setup)
   else
     say "Nothing selected: Amazon's apps stay as they are."
   fi
+  else
+    say "Skipping Amazon debloat: debloat.txt contains Fire TV packages only. No system apps were changed."
+  fi
 
   say "PART 2: FireFrame's own settings. Everything can be changed later in FireFrame's Settings (top right)."
   pick lang "Language" "The language of FireFrame's menus. Default: Auto (follows the TV)." auto=Auto en=English de=Deutsch
@@ -215,7 +232,7 @@ setup)
   pick night "Night mode" "A warm, dark veil for the evening with a moon button. Manual: you turn it on. Schedule: 22:00 to 6:00 (changeable). Almost no resources. Default: off." off=Off manual=Manual schedule=Schedule
   pick dock_size "Dock size" "Compact tiles show more of the wallpaper. Default: normal." normal=Normal compact=Compact
   pick labels "App names" "Names under the apps. Default: always." always=Always focus="Only under the selected app" never=Never
-  pick hud "Quick menu (Beta)" "A long press on Home opens FireFrame's own menu instead of Amazon's (Profiles, Apps, Sleep, Mirror display, Settings). New: Amazon's menu may flash for a moment first. Off leaves Amazon's menu alone. Default: off." off=Off on=On
+  pick hud "Quick menu (Fire TV only, Beta)" "On Fire TV, a long press on Home can open FireFrame's own menu instead of Amazon's. On Android TV and Google TV this setting does not replace the system Home menu. Default: off." off=Off on=On
   if [ -n "$chosen" ]; then
     tv am start -W -n $PKG/.MainActivity --es set "$chosen" >/dev/null 2>&1
     echo "Set: $chosen"
@@ -229,6 +246,10 @@ setup)
 
 debloat)
   connect
+  if ! is_fire_os; then
+    echo "Refusing to apply debloat.txt: it contains Amazon Fire TV packages and is not a Xiaomi/Android TV package list. No apps were changed." >&2
+    exit 2
+  fi
   groups=" safe "; dry=""; list=""; restart=""
   shift 2
   while [ $# -gt 0 ]; do
@@ -422,7 +443,7 @@ undo)
     tv pm revoke $PKG android.permission.READ_LOGS >/dev/null 2>&1
     tv am force-stop $PKG >/dev/null 2>&1
   fi
-  echo "Home button goes to Amazon's home screen again."
+  echo "The previous home app has been restored."
   if [ "$3" = --uninstall ]; then
     "$ADB" -s "$IP" uninstall $PKG >/dev/null && echo "FireFrame removed."
     tv rm -rf /data/local/tmp/fireframe-videos

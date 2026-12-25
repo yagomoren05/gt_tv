@@ -2,39 +2,42 @@
 
 <img src="docs/icon.svg" width="128" alt="FireFrame">
 
-# FireFrame
+# GT TV
 
-### A clean, ad-free home screen for the Amazon Fire TV Stick. No root.
+### A Georgia Tech home screen for Android TV, Google TV and Fire TV.
 
-Your apps, a photo and the time. Nothing else.
-Plus one command that turns off Amazon's ads, tracking and background bloat.
+Your apps, a Georgia Tech home screen, a clock and optional wallpapers, intro and screensaver videos.
+This repository customizes FireFrame; its Android package remains `com.fireframe.home`.
 
-<img src="docs/home.jpg" alt="FireFrame, a minimal custom home screen on an Amazon Fire TV Stick" width="100%">
+<img src="docs/home.jpg" alt="GT TV home screen with the Georgia Tech theme" width="100%">
 
 </div>
 
-| Amazon's home screen | FireFrame |
+| Amazon's home screen (example) | GT TV |
 | --- | --- |
 | ![Stock Fire TV home screen with a sports betting ad and autoplaying trailers](docs/before.jpg) | ![FireFrame home screen with a glass dock of apps](docs/home.jpg) |
 
-The stock Fire TV home screen above was captured on the stick FireFrame was built on. It had a sportsbook ad in the middle of it.
+The stock Fire TV image above is an example from upstream FireFrame, not a Xiaomi TV screenshot. The app screenshot beside it and the screenshots below also show the inherited launcher layout, not captures of the current Georgia Tech artwork.
+
+**Device report:** the repository owner reports this build installed on a Xiaomi `MiTV-MOOR2` running Android TV 11. The exact firmware and a full feature-by-feature test record have not been added yet. Other Xiaomi models and firmware versions may behave differently.
 
 ## What you get
 
-- **A home screen that's just your apps.** A photo, a clock and a frosted glass dock with white app logos. The focused app lifts a little, like on Apple TV. Prefer separate tiles, or each app's own icon in colour? Both are in Settings.
-- **The Home button opens FireFrame,** not Amazon's screen. It also opens after a restart.
+- **A Georgia Tech home screen by default.** The home screen uses GT colours and branding, with Tech Tower and Ramblin' Reck artwork, plus the app dock and wallpaper choices.
+- **The Home button opens GT TV** when Android TV has it selected as the home app. The install script sets the preferred home app and saves the previous one for undo.
+- **GT intro and screensaver videos.** The optional intro video is local/private and is not included in Git. Personal screensaver videos can be supplied from a folder or USB; see `./fireframe.sh videos`.
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
 - **Folders** on the dock, with their own names. See [Folders](#folders).
 - **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
 - **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
-- **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer, which explains each option and each group of Amazon apps before changing anything. See [Guided setup](#guided-setup-recommended).
+- **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer. Amazon package groups are offered only on Fire OS; Android TV setups skip them.
 - **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
-- **Quick menu (Beta).** A long press on Home shows FireFrame's own version of Amazon's menu. Off by default. See [Quick menu](#quick-menu-beta).
+- **Quick menu (Beta, Fire TV).** On Fire OS, a long press on Home can show FireFrame's version of Amazon's menu. It does not replace Android TV's system Home menu.
 - **Crash guard.** If FireFrame crashes three times in five minutes, it steps aside for an hour so you are never stuck.
-- **A debloat script** that turns off Amazon's ads, screen tracking, telemetry, shopping, Alexa and Prime Video if you want. Every change is undoable.
+- **A Fire TV-only debloat script** for Amazon package names. It refuses to run on Android TV or Google TV; this is not a Xiaomi debloat list.
 - **Updates itself** from this repo's releases. One OK on the remote, no computer needed.
-- **Small and fast.** A 2 MB app in plain Java with no libraries, made for a stick with 1 GB of RAM.
+- **Small and fast.** A compact app written in plain Java without third-party runtime libraries.
 
 - **Server features, off by default.** The Movies screen with its download card and the Tailscale VPN button need a home server, so they are switches in Settings > Server features. See [docs/server-features.md](docs/server-features.md).
 
@@ -50,7 +53,7 @@ The built-in wallpapers, all public domain photos from NASA:
 
 ![Four FireFrame wallpapers: city lights from the ISS, Earthrise from Apollo 17, an aurora over the South Pacific, and sunrise over Earth](docs/wallpapers.jpg)
 
-## Results on a Fire TV Stick HD
+## Results on a Fire TV Stick HD (upstream FireFrame measurement)
 
 Measured on a Fire TV Stick HD (AFTSS), Fire OS 7.7.1.4, which has 900 MB of usable memory.
 
@@ -63,50 +66,49 @@ Measured on a Fire TV Stick HD (AFTSS), Fire OS 7.7.1.4, which has 900 MB of usa
 | Apps Amazon wakes up in the background | Tubi, Fubo, Netflix | none |
 | Ads on the home screen | sports betting, trailers | none |
 
-## Will it work on my Fire TV?
+## Compatibility
 
-| Device | Fire OS | Works? |
+| Device | Status |
 | --- | --- | --- |
-| Fire TV Stick HD, Lite, 3rd gen, 4K (1st gen), 4K Max (1st gen), Cube | Fire OS 7 | Yes. Tested on Fire TV Stick HD, Fire OS 7.7.1.4, and reported working on 4K Max (1st gen), Fire OS 7.7.1.3, and on an Insignia Fire TV Edition TV, Fire OS 7.7.1.7. |
-| Fire TV Stick 4K (1st gen) and others not yet on Fire OS 7 | Fire OS 6 | Yes, with the differences below. Tested on Fire TV Stick 4K (1st gen), Fire OS 6.7.1.1. |
-| Fire TV Stick 4K (2nd gen), 4K Max (2nd gen), 4K Plus (2025), newer Cubes | Fire OS 8 (Android 11) | Yes. Tested on a Fire TV Stick 4K Plus (2025, model AFTMA08C15), Fire OS 8.1.5.8 and 8.1.8.6: Home button, settings, folders, quick menu, night mode, weather, pictures of the day, debloat `--list` and `--dry-run`, and the guided setup. Differences: an update always needs one OK on the TV (Android 11 can't install silently), and the Home button runs through the accessibility service only (there is no log fallback). Other Fire OS 8 devices: reports welcome. |
-| Fire TV Stick 4K Select and other Vega OS devices | Vega OS | No. Vega OS can't install Android apps. |
-| Android TV, Google TV, Chromecast with Google TV | Android | Yes, as a normal launcher. Pick it as the default home screen. |
+| Xiaomi MiTV-MOOR2 | Android TV 11 | Reported installed by the repository owner. Exact firmware and tested features are not recorded here yet. |
+| Android TV, Google TV and Chromecast with Google TV | Android | Runs as a regular launcher. Select it as the default home app. Behaviour depends on device and firmware. |
+| Fire TV Stick HD, Lite, 3rd gen, 4K (1st gen), 4K Max (1st gen), Cube | Fire OS 7 | Upstream FireFrame testing: Fire TV Stick HD, Fire OS 7.7.1.4; reports on other devices in the README history. |
+| Fire TV Stick 4K (1st gen) and some older devices | Fire OS 6 | Upstream testing reported, with the Home overlay differences described below. |
+| Fire TV Stick 4K (2nd gen), 4K Max (2nd gen), 4K Plus (2025), newer Cubes | Fire OS 8 / Android 11 | Upstream testing on Fire TV Stick 4K Plus 2025, AFTMA08C15, Fire OS 8.1.5.8 and 8.1.8.6. This is separate from Xiaomi Android TV 11. |
+| Fire TV Stick 4K Select and other Vega OS devices | Vega OS | No. Vega OS does not install Android apps. |
 
-Not sure which you have? Settings > My Fire TV > About shows the device and its Fire OS version.
+For Xiaomi, check the exact model and build under **Settings > Device Preferences > About**. A model name alone does not establish compatibility with every firmware revision.
 
-## Install it with Claude Code
+## Install on Android TV / Google TV
 
-The easy way. [Claude Code](https://claude.com/claude-code) does the setup, and you press OK on the remote when the TV asks.
+This is the relevant path for the Xiaomi MiTV-MOOR2. The TV and computer must be on the same local network.
 
-**1. Turn on developer mode on the Fire TV.**
-Settings > My Fire TV > About. Highlight the device name and press OK 7 times. Go back, open Developer Options and turn on **ADB debugging**. Your Fire TV's IP address is under Settings > My Fire TV > About > Network.
+**1. Enable developer options and ADB over the network.** On Xiaomi Android TV, open **Settings > Device Preferences > About**, highlight the build and press OK seven times. Open **Developer options** and enable the setting that exposes ADB on the network (often called **Network debugging** or **ADB debugging**). The script connects to the TV's IP on port 5555. Find the IP address under Network/About.
 
-**2. Open Claude Code on a computer on the same Wi-Fi.** Then paste this:
+**2. Build and install from this repository.** Requirements: `adb`, Java 17 and Android SDK platform/build tools 34. On macOS:
 
-```text
-Install FireFrame on my Fire TV: https://github.com/dyascj/FireFrame
-My Fire TV's IP address is <ip address>. It's a <model, from Settings > My Fire TV > About>.
-
-1. Clone the repo. Read README.md, fireframe.sh and debloat.txt before running anything.
-2. Install what's missing to build it (Java 17, Android SDK, adb), as build.sh describes.
-3. Run ./fireframe.sh install <ip>. Tell me when to accept the debugging prompt on the TV.
-4. Run ./fireframe.sh debloat <ip> --dry-run and explain each group in debloat.txt in plain
-   words. Ask me which groups I want before turning anything off.
-5. Run ./fireframe.sh debloat with the groups I chose, then restart the TV and show me
-   free memory before and after.
-6. Check that pressing Home opens FireFrame, and tell me how to undo everything.
+```sh
+brew install --cask android-platform-tools android-commandlinetools
+brew install openjdk@17
+sdkmanager "platforms;android-34" "build-tools;34.0.0"
+git clone https://github.com/yagomoren05/gt_tv.git
+cd gt_tv
+./fireframe.sh install <tv-ip>
 ```
 
-## Guided setup (recommended)
+Accept the TV's ADB prompt. If Android asks which home app to use, choose **FireFrame** (this repo's GT TV build) and select **Always**. `install` changes the preferred home app but does not disable or remove Xiaomi's stock launcher.
+
+**Keep the original signing key.** `key.jks` is ignored by Git and must stay private. Android accepts an in-place update only when it is signed with the same key as the installed app. When building from a fresh clone, copy the existing key into the repository first; otherwise installation may fail with a signature mismatch. Never commit or share the key.
+
+## Guided setup
 
 ```sh
 ./fireframe.sh setup 192.168.1.50
 ```
 
-A step-by-step guide on your computer: it installs FireFrame if needed, then explains each group of Amazon apps (what turns off, what you lose, how many are on your TV) and asks before changing anything. It then explains each FireFrame option (language, clock, date, weather, background, night mode, dock, quick menu) and sets what you pick. Enter skips a step and changes nothing. The same options are explained in FireFrame itself: it opens a **setup guide** on the TV on a fresh install (also under **Settings > Setup guide**), and its last screen tells you the command above for the part only a computer can do (turning off Amazon's apps).
+The computer guide sets launcher preferences. On Fire OS it also offers Amazon package groups; on Android TV/Google TV it skips that section. Press Enter to leave a choice unchanged. The on-TV guide appears after a fresh install and is available under **Settings > Setup guide**.
 
-## Install it by hand
+## Build manually
 
 You need `adb` and, to build it yourself, Java 17 and the Android SDK. On a Mac:
 
@@ -118,19 +120,19 @@ sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
 On Linux, install a JDK 17 and the SDK with `sdkmanager`, then set `ANDROID_HOME`. `build.sh` also looks in `~/Android/Sdk` and `~/jdk/jdk-17*`.
 
-Then:
+Then, from this repository:
 
 ```sh
-git clone https://github.com/dyascj/FireFrame.git
-cd FireFrame
-./fireframe.sh install 192.168.1.50        # your Fire TV's IP address
+git clone https://github.com/yagomoren05/gt_tv.git
+cd gt_tv
+./fireframe.sh install 192.168.1.50        # your TV's IP address
 ```
 
-The first time, the TV asks to allow debugging from your computer. Pick "Always allow" and press OK.
+The first time, the TV asks to allow debugging from your computer. Pick "Always allow" and press OK. Keep the existing signing key when updating an existing install.
 
-Prefer not to build? Download the APK from [Releases](https://github.com/dyascj/FireFrame/releases/latest), copy it to `out/fireframe.apk` in your clone, and run `./fireframe.sh install <ip>`. The script installs it and turns on the Home button service.
+Prefer not to build? Download an APK from [this repository's Releases](https://github.com/yagomoren05/gt_tv/releases/latest), copy it to `out/fireframe.apk` in your clone, and run `./fireframe.sh install <ip>`. It must have the same signing key as the app already on the TV.
 
-## Debloat
+## Debloat (Fire TV only)
 
 ```sh
 ./fireframe.sh debloat 192.168.1.50 --dry-run          # see what would change
@@ -140,7 +142,7 @@ Prefer not to build? Download the APK from [Releases](https://github.com/dyascj/
 ./fireframe.sh debloat 192.168.1.50 --list             # what's on and off right now
 ```
 
-Apps are disabled, not deleted. [debloat.txt](debloat.txt) lists every package with a note on what it is. Fire OS protects some packages and refuses to turn them off (on Fire OS 8.1.8.6, 9 of the 39 in `safe`, `telemetry` and `screensaver`); the script says "Fire OS refused" for those and goes on. After it, restart the TV (`./fireframe.sh restart <ip>`, or `debloat ... --restart`): that applies the changes cleanly and shows the free memory before and after. **Measured on a Fire TV Stick 4K Plus (2025, model AFTMA08C15, Fire OS 8.1.8.6):** the restart alone gave back about 200 MB (395 MB available before, 590-630 after); turning off `safe`, `screensaver` and `telemetry` did not add a measurable gain in idle memory on top of that (about 565-575 MB with, 585-620 MB without, within the noise between identical runs; also not when 36 packages were off). What does free memory is stopping the apps Fire OS starts at boot but nobody opened (Netflix about 140 MB, Prime Video about 110 MB): `adb shell am force-stop` gave about 120-180 MB back and they stayed off for the six minutes watched; this is not part of the script. The bigger gains in the table at the top were measured on a Fire TV Stick HD with 900 MB; see [docs/measurements](docs/measurements/README.md).
+**This feature is only for Amazon Fire TV. Do not use the package list for Xiaomi or other Android TV devices.** `fireframe.sh debloat` refuses to run unless the connected system identifies itself as Fire OS. `debloat.txt` lists Amazon package names, not Xiaomi packages. On Fire OS, apps are disabled rather than deleted and `undo` can re-enable them. Fire OS may refuse some packages. The measurements below are Fire TV results and do not predict Xiaomi performance; see [docs/measurements](docs/measurements/README.md).
 
 | Group | What turns off | What you lose |
 | --- | --- | --- |
@@ -158,6 +160,10 @@ Apps are disabled, not deleted. [debloat.txt](debloat.txt) lists every package w
 Fire OS protects some packages, like crash reporting and the main metrics service. The script says "Fire OS refused" for those and moves on. Restart the TV afterwards to free the memory.
 
 ## How the Home button works
+
+On Android TV and Google TV, the app declares the standard Android `HOME` activity. The install script saves the current home activity and asks Android to make this app the preferred home. It leaves the stock launcher installed and enabled. `./fireframe.sh undo <tv-ip>` restores the saved home activity.
+
+On Fire OS, the vendor does not honour the normal default-home setting, so FireFrame uses the overlay approach below. This Fire TV behaviour is separate from the Android TV path.
 
 Fire OS won't let you change the home screen, and it refuses to disable, uninstall, hide or suspend Amazon's launcher without root. I tried all four.
 
@@ -177,7 +183,7 @@ Two differences from Fire OS 7:
 
 Amazon's launcher still runs in the background, using about 35 MB instead of 140 MB. To get to it, open Settings on FireFrame's top right and pick "Amazon home screen".
 
-## Quick menu (Beta)
+## Quick menu (Beta, Fire TV)
 
 Off by default: turn it on in the settings. Amazon's own menu then stays as it is.
 
@@ -208,7 +214,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Weather > Weather | Off, On. Shows e.g. "Cloudy 12°C" next to the date |
 | Weather > Weather city | Type a city. Needs FireFrame opened from the app list, since the overlay after Home can't show the keyboard. Or from the computer: `./fireframe.sh weather <ip> "Berlin"` |
 | Weather > Temperature | Auto (°F in the US), °C, °F |
-| Background > Wallpaper source | All (default), Built-in, My photos, Wikimedia daily, NASA daily. The daily pictures download one new picture a day |
+| Background > Wallpaper source | Georgia Tech (default), All, Built-in, My photos, Wikimedia daily, NASA daily. The daily pictures download one new picture a day |
 | Background > Slideshow | Off, 1 min, 5 min, 15 min, 1 hour. Cycles through the pictures of the chosen source |
 | Night mode > Night mode | Off (default), Manual, Schedule. Not Off adds a moon button to the top row; Manual: the moon turns it on and off, Schedule: on between the hours below |
 | Night mode > Night strength | Light, Medium (default), Strong |
@@ -224,7 +230,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Dock and apps > Glass | Light, Normal, Dark. How dark the dock is |
 | Dock and apps > Recently used apps | On (default), Off. A row of the last apps at the top of the app drawer |
 | Dock and apps > Hidden apps | The number of apps hidden from FireFrame (see Folders). OK opens them, and OK on one shows it again |
-| Block Amazon home screen | On, Off. On: Amazon's home screen is always covered. Off: FireFrame stays out of the way and Amazon's home screen can be used (the "Amazon home screen" entry in the settings menu works either way). |
+| Block Amazon home screen (Fire OS) | On, Off. This setting controls the Fire TV overlay only; it has no role in Android TV's standard home-app selection. |
 | Updates > | Check for updates (checks right away; the row shows the result). Automatic update check (On = once a day, Off = never). Install update (appears when a newer release is known; Android asks for one OK on the TV) |
 | Quick menu (Beta) | Off, On. On: a long press on Home shows FireFrame's own menu instead of Amazon's (see below). Off by default |
 | Setup guide | Opens the setup guide again (see Guided setup) |
@@ -243,6 +249,10 @@ Weather comes from [Open-Meteo](https://open-meteo.com), a free service with no 
 
 The photo is resized to 1080p and becomes the wallpaper. The picture button on FireFrame cycles through it and the built-in ones.
 
+## Personal screensaver videos
+
+The optional Georgia Tech intro uses `app/assets/private/intro.mp4` when present; this local file is intentionally ignored by Git. To set screensaver videos from a folder, use `./fireframe.sh videos <tv-ip> <folder>`. To play videos from a USB drive without copying them to the TV, put them in a top-level folder named `GT salvapantallas` and run `./fireframe.sh videos <tv-ip> usb`. Restore the TV's previous screensaver with `./fireframe.sh videos <tv-ip> --clear`.
+
 For a slideshow, give it a folder. Photos are resized, copied to the TV and added to the wallpapers, and a slideshow is set with the minutes between photos:
 
 ```sh
@@ -253,11 +263,11 @@ Sending a folder replaces the photos sent before. USB sticks aren't read directl
 
 ## Updating
 
-FireFrame checks this repo for a new release once a day. When there is one, it tells you on the home screen, and **Update to FireFrame x.y.z** shows up in Settings at the top right. Pick it, then choose Install when the TV asks. Amazon's home screen shows for a couple of seconds while Android swaps the app, then FireFrame comes back on its own with your dock, wallpaper and Home button as they were.
+The app checks this repo for a new release once a day. When there is one, it tells you on the home screen, and **Update to FireFrame x.y.z** shows up in Settings at the top right. Pick it, then choose Install when Android asks. The launcher may briefly close while Android replaces the app, then returns with your settings intact.
 
-Fire OS asks for that one OK on every app install outside Amazon's Appstore, so updates can't be fully silent without root.
+Android may ask you to confirm an update installed outside the store. On Android 11, expect to approve it on the TV.
 
-Settings > Updates > "Check for updates" checks right away, and Settings > Updates > "Automatic update check" (on or off) controls the daily check. Fire OS 8 is Android 11, which can't install silently (only Android 12 and later can, and only for the app that installed it), so every update needs one OK on the TV.
+Settings > Updates > "Check for updates" checks right away, and Settings > Updates > "Automatic update check" (on or off) controls the daily check.
 
 **Forks.** The updater follows the releases of the repo named in `app/res/values/config.xml` (`update_repo`). A fork that publishes its own releases changes it to its own `owner/name`. Releases must be signed with the same `key.jks` as the build on the TV, or Android refuses the update, so keep that file safe and never commit it.
 
@@ -271,12 +281,12 @@ git pull
 ## Undo
 
 ```sh
-./fireframe.sh undo 192.168.1.50               # turn every app back on, give Home back to Amazon
-./fireframe.sh undo 192.168.1.50 --uninstall   # and remove FireFrame
+./fireframe.sh undo 192.168.1.50               # restore the previous home app and re-enable recorded packages
+./fireframe.sh undo 192.168.1.50 --uninstall   # and remove the app
 ./fireframe.sh memory 192.168.1.50              # free memory right now
 ```
 
-The list of what was turned off is saved on the TV as well as in this folder, so undo works from any computer. When you're done, turn ADB debugging off in Developer Options.
+The list of what was turned off is saved on the TV as well as in this folder, so undo works from any computer. On Android TV, undo restores the previous home app; on Fire OS it restores Amazon's home screen. When you're done, turn ADB debugging off in Developer Options.
 
 ## Using it
 
@@ -299,20 +309,21 @@ Replace the home screen. Ads live in Amazon's launcher, so with FireFrame in fro
 **Why is my Fire TV Stick so slow?**
 Memory. A Fire TV Stick HD has under 1 GB, and out of the box Amazon keeps Prime Video, Alexa, a recommendation service and a content tracker loaded, and wakes streaming apps in the background for the Live tab. On the test stick that took free memory down to about 220 MB.
 
-**Is it safe?**
-It only disables apps, never deletes them, and it never touches the launcher, Settings, the remote, Bluetooth, the Appstore or sign-in. Everything is undoable. It's still your device and your call. If something goes wrong and `undo` can't reach the TV, a factory reset (hold Back and Right on the remote for 10 seconds) puts it back to stock.
+**What does installation change on Android TV?**
+It installs the launcher app and changes Android's preferred home app. The Xiaomi launcher remains installed and enabled. `./fireframe.sh undo <tv-ip>` restores the previous home app. The Amazon debloat commands are blocked on Android TV.
 
 **Does voice search still work?**
 Yes, unless you turn off the `alexa` group.
 
-**Will an Amazon update break it?**
-It could. If Home stops opening FireFrame after an update, run `./fireframe.sh install` again. Open an issue with your Fire OS version if that doesn't fix it.
+**Could a TV update affect Home?**
+It could. If Home stops opening the launcher after a system update, check the selected default home app and then reinstall using the existing signing key. Include the TV model and full firmware in a report.
 
 ## Inside
 
 | File | What it is |
 | --- | --- |
-| `app/src/.../HomeScreen.java` | the whole home screen, one view in plain Java |
+| `app/src/.../HomeScreen.java` | the home screen and Georgia Tech theme, in plain Java |
+| `app/src/.../Brand.java` | the Georgia Tech card artwork and layout |
 | `app/src/.../HomeService.java` | the Home button: overlay plus redirect |
 | `app/src/.../MainActivity.java` | FireFrame as an app, and the boot receiver |
 | `app/src/.../Updater.java` | checks GitHub releases and installs updates |
@@ -324,8 +335,8 @@ It could. If Home stops opening FireFrame after an update, run `./fireframe.sh i
 
 ## Credits
 
-FireFrame borrows ideas from two projects. [CleanFrame](https://github.com/nthnclrk/CleanFrame) by @nthnclrk did the look, a photo with a glass dock, for Samsung's The Frame. [TV Detox](https://github.com/Ansub/tv-detox) by @Ansub did an agent-run cleanup for Android TV, and FireFrame's build script follows its approach.
+GT TV is based on [FireFrame](https://github.com/dyascj/FireFrame). FireFrame borrows ideas from two projects. [CleanFrame](https://github.com/nthnclrk/CleanFrame) by @nthnclrk did the look, a photo with a glass dock, for Samsung's The Frame. [TV Detox](https://github.com/Ansub/tv-detox) by @Ansub did an agent-run cleanup for Android TV, and the build script follows its approach.
 
-Fonts, icons, logos and photos keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). App logos are trademarks of their owners. FireFrame isn't affiliated with Amazon or any streaming service.
+Fonts, icons, logos and photos keep their own licenses, listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). App logos are trademarks of their owners. GT TV isn't affiliated with Amazon or any streaming service.
 
-MIT licensed. See [LICENSE](LICENSE).
+MIT licensed. See [LICENSE](LICENSE). Georgia Tech names and marks belong to their owners; this project is unofficial and is not affiliated with or endorsed by Georgia Tech.
