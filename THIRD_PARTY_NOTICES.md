@@ -8,7 +8,6 @@ FireFrame's own code is MIT licensed (see [LICENSE](LICENSE)). These bundled ass
 | UI icons: image, grid_view, settings (`app/assets/ui`) | [Material Symbols](https://github.com/google/material-design-icons) | Apache License 2.0 |
 | App logos (`app/assets/logos`) | [Simple Icons](https://github.com/simple-icons/simple-icons) | CC0 1.0. The logos are trademarks of their owners and are used only to label their apps. FireFrame is not affiliated with any of them. |
 | Wallpapers (`app/assets/wallpapers`) | [NASA Image and Video Library](https://images.nasa.gov) | Public domain (NASA media guidelines) |
-| `app/assets/wallpapers/north_avenue.jpg` | [Tech Tower and skyline](https://commons.wikimedia.org/wiki/File:Tech_Tower_and_skyline.jpg), photo by TedMiles | CC BY-SA 3.0; used unmodified |
 
 Wallpaper sources:
 

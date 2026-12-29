@@ -162,8 +162,12 @@ final class Wallpapers {
         s.moveHint.setBackgroundColor(campus ? Brand.INK : android.graphics.Color.TRANSPARENT);
         s.look.clockSize = 0;
         s.look.applyClockSize();
-        s.applyCampusMode(campus);
-        if (campus) s.wallFade.animate().cancel();
+        if (campus) {
+            s.wallFade.animate().cancel();
+            s.wallFade.setImageDrawable(null);
+            s.wallView.setImageDrawable(null);
+            return;
+        }
         if (key.equals(cachedKey) && cachedPhoto != null) {
             setPhoto(cachedPhoto);
             return;
@@ -221,7 +225,6 @@ final class Wallpapers {
     InputStream open(String key) throws Exception {
         if (key.startsWith(DAILY)) return new FileInputStream(Daily.file(s.ctx, key.substring(DAILY.length())));
         if (key.startsWith(PHOTO)) return new FileInputStream(new File(photosDir(), new File(key.substring(PHOTO.length())).getName()));
-        if (key.equals(Brand.KEY)) return s.ctx.getAssets().open("wallpapers/north_avenue.jpg");
         return key.equals(CUSTOM) ? new FileInputStream(customWallpaper()) : s.ctx.getAssets().open("wallpapers/" + key + ".jpg");
     }
 
