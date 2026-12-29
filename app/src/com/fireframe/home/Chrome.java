@@ -107,17 +107,17 @@ final class Chrome {
         margins(c, ui);
     }
 
-    // Translucent paper over the selected wallpaper, with restrained champagne accents.
+    // Warm translucent veil over the Tech Tower photo; the wallpaper remains the main background.
     static void brandBackground(Canvas c, Ui ui) {
         Paint p = ui.p;
         p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(0, 0, Ui.W, Ui.H,
-                new int[] {0xd9f4f6f7, 0xcdf2efe9, 0xd4e9edf2}, null, Shader.TileMode.CLAMP));
+                new int[] {0x76f2c77f, 0x60edc795, 0x80e5ad5b}, null, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, Ui.W, Ui.H, p);
         p.setShader(null);
-        // A quiet ambient glint gives the wallpaper a soft, layered finish without a bright overlay.
+        // A soft glow echoes the warm, late-afternoon light in the reference.
         p.setShader(new RadialGradient(1480, 230, 680,
-                new int[] {0x28ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
+                new int[] {0x36fff0c8, 0x00fff0c8}, null, Shader.TileMode.CLAMP));
         c.drawRect(760, 0, Ui.W, 840, p);
         p.setShader(null);
     }
@@ -128,18 +128,18 @@ final class Chrome {
         RectF box = new RectF(l, t, r, b);
         p.setStyle(Paint.Style.FILL);
         p.setShader(null);
-        p.setColor(0x1c102235);
+        p.setColor(0x351b1a14);
         c.drawRoundRect(new RectF(l, t + 10, r, b + 10), radius, radius, p);
         p.setShader(new LinearGradient(0, t, 0, b,
-                new int[] {0xe8ffffff, 0xd9fbfcfd, 0xc8f7f5f0}, null, Shader.TileMode.CLAMP));
+                new int[] {0xf0fffaf0, 0xeaf9f4e9, 0xdaf0e5d1}, null, Shader.TileMode.CLAMP));
         c.drawRoundRect(box, radius, radius, p);
         p.setShader(null);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2f);
-        p.setColor(0xbfffffff);
+        p.setColor(0xaaffffff);
         c.drawRoundRect(new RectF(l + 1, t + 1, r - 1, b - 1), radius, radius, p);
         p.setStrokeWidth(1f);
-        p.setColor(0x9ab49a63);
+        p.setColor(0x7ab49a63);
         c.drawLine(l + radius, b - 1, r - radius, b - 1, p);
         p.setStyle(Paint.Style.FILL);
     }
@@ -393,14 +393,27 @@ final class Chrome {
         p.setStyle(Paint.Style.FILL);
         float lift = 2 * f, radius = Math.min(22, h * .13f);
         RectF face = new RectF(l, t - lift, r, b - lift);
-        p.setColor(0x24102235);
+        if (goldFace && f > 0.02f) {
+            p.setColor(0x55eaaa00);
+            c.drawRoundRect(new RectF(face.left - 10, face.top - 10, face.right + 10, face.bottom + 10), radius + 9, radius + 9, p);
+        }
+        p.setColor(0x351b1a14);
         c.drawRoundRect(new RectF(l + 1, t + 3, r + 1, b + 3), radius, radius, p);
-        p.setColor(Ui.mix(0x50ffffff, 0xe8e2d5b9, f));
+        p.setColor(goldFace ? mixAlpha(0xdff5eddd, 0xfef5d894, f) : Ui.mix(0x50ffffff, 0xe8e2d5b9, f));
         c.drawRoundRect(face, radius, radius, p);
         p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.5f);
-        p.setColor(Ui.mix(0x7898a3ad, 0xffb49a63, f));
+        p.setStrokeWidth(goldFace && f > 0.5f ? 3f : 1.5f);
+        p.setColor(goldFace ? mixAlpha(0xadb49c72, 0xffeaaa00, f) : Ui.mix(0x7898a3ad, 0xffb49a63, f));
         c.drawRoundRect(new RectF(face.left + .75f, face.top + .75f, face.right - .75f, face.bottom - .75f), radius, radius, p);
         p.setStyle(Paint.Style.FILL);
+    }
+
+    private static int mixAlpha(int a, int b, float t) {
+        t = Math.max(0, Math.min(1, t));
+        int alpha = Math.round(Color.alpha(a) + (Color.alpha(b) - Color.alpha(a)) * t);
+        int red = Math.round(Color.red(a) + (Color.red(b) - Color.red(a)) * t);
+        int green = Math.round(Color.green(a) + (Color.green(b) - Color.green(a)) * t);
+        int blue = Math.round(Color.blue(a) + (Color.blue(b) - Color.blue(a)) * t);
+        return Color.argb(alpha, red, green, blue);
     }
 }

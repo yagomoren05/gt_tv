@@ -122,6 +122,7 @@ public class HomeScreen extends FrameLayout {
     HorizontalScrollView dockScroller;
     TextView arrowLeft, arrowRight; // with separate tiles: more apps off to that side
     TextView caption, clock, dateLine;
+    TicketTile campusAppsTile, campusSettingsTile;
     final SettingsPages settings = new SettingsPages(this);
     final Look look = new Look(this);
     final Wallpapers wall = new Wallpapers(this);
@@ -141,6 +142,7 @@ public class HomeScreen extends FrameLayout {
             String clockPref = prefs.getString("clock", "auto");
             boolean h24 = "24".equals(clockPref) || ("auto".equals(clockPref) && android.text.format.DateFormat.is24HourFormat(ctx));
             clock.setText(android.text.format.DateFormat.format(h24 ? "H:mm" : "h:mm", new java.util.Date()));
+            if (brand != null) brand.invalidate();
             wall.maybeSlide();
             look.applyNight();
             wall.fetchDaily();
@@ -204,7 +206,7 @@ public class HomeScreen extends FrameLayout {
         root.addView(wallFade, new FrameLayout.LayoutParams(-1, -1));
         View scrim = new View(ctx);
         scrim.setBackgroundColor(Chrome.PAPER);
-        scrim.setAlpha(0.94f);
+        scrim.setAlpha(0.10f);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, px(202)));
 
         brand = new Brand(this);
@@ -272,6 +274,12 @@ public class HomeScreen extends FrameLayout {
             View child = ((FrameLayout) v).getChildAt(0);
             if (child instanceof ImageView) ((ImageView) child).setColorFilter(Chrome.PURPLE);
         }
+        campusAppsTile = campusUtilityTile("Apps", "grid_view", v -> openDrawer(v));
+        campusSettingsTile = campusUtilityTile("Settings", "settings", v -> openSettingsMenu(v));
+        base.addView(campusAppsTile, at(1390, 530, 190, 166));
+        base.addView(campusSettingsTile, at(1610, 530, 190, 166));
+        campusAppsTile.setVisibility(View.GONE);
+        campusSettingsTile.setVisibility(View.GONE);
         applyServerFeatures();
 
         caption = new TextView(ctx);
@@ -611,8 +619,14 @@ public class HomeScreen extends FrameLayout {
 
     // Dock size, in the 1920x1080 layout. Compact fits a seventh app on the dock.
     boolean compact() { return "compact".equals(prefs.getString("dock_size", "normal")); }
-    int tileW() { return (compact() ? 224 : 264) - (dockTiles() ? 8 : 0); }
-    int tileH() { return compact() ? 208 : 236; }
+    int tileW() {
+        if (campus()) return compact() ? 196 : 216;
+        return (compact() ? 224 : 264) - (dockTiles() ? 8 : 0);
+    }
+    int tileH() {
+        if (campus()) return compact() ? 142 : 156;
+        return compact() ? 208 : 236;
+    }
 
     // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
     // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
@@ -621,7 +635,7 @@ public class HomeScreen extends FrameLayout {
     String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
     int dockGapPx() { return px(8); } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
-    int dockVisible() { return compact() ? 7 : 6; }
+    int dockVisible() { return campus() ? 5 : compact() ? 7 : 6; }
 
     LinearLayout.LayoutParams dockTileParams() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(tileW()), px(tileH()));
@@ -702,23 +716,23 @@ public class HomeScreen extends FrameLayout {
         boolean tiles = dockTiles();
         int count = dockFit() && !tiles ? Math.min(dockVisible(), Math.max(1, dock.size())) : dockVisible();
         int height = tileH() + 32;
-        int[] box = {96, 808 - height / 2, 1728, height};
-        glass.transparent = tiles;
+        int[] box = {96, campus() ? 520 : 808 - height / 2, campus() ? 1270 : 1728, height};
+        glass.transparent = tiles || campus();
         glass.invalidate();
         int viewport = count * dockStepPx();
-        int width = count == dockVisible() ? px(1728) : viewport + px(48);
+        int width = count == dockVisible() ? px(box[2]) : viewport + px(48);
         int side = (width - viewport) / 2;
         dockScroller.setPadding(side, 0, width - viewport - side, 0);
         dockScroller.setClipToPadding(true);
         dockRow.setPadding(0, px(16), 0, px(16));
         boolean labelShown = !look.labelsOnFocus() && !look.labelsNever();
         int arrowY = box[1] + 15, arrowH = labelShown ? tileH() - 60 : tileH(); // level with the icon, not the name
-        arrowLeft.setLayoutParams(at(96, arrowY, 24, arrowH));
-        arrowRight.setLayoutParams(at(1800, arrowY, 24, arrowH));
+        arrowLeft.setLayoutParams(at(campus() ? 86 : 96, arrowY, 24, arrowH));
+        arrowRight.setLayoutParams(at(campus() ? 1312 : 1800, arrowY, 24, arrowH));
         updateArrows();
-        final FrameLayout.LayoutParams to = at(0, box[1], 1, height);
+        final FrameLayout.LayoutParams to = at(campus() ? 92 : 0, box[1], 1, height);
         to.width = width;
-        to.leftMargin = (screenW - width) / 2;
+        to.leftMargin = campus() ? px(92) : (screenW - width) / 2;
         if (dockAnim != null) dockAnim.cancel();
         final FrameLayout.LayoutParams now = (FrameLayout.LayoutParams) glass.getLayoutParams();
         if (!animate || glass.getWidth() == 0 || (now.width == to.width && now.leftMargin == to.leftMargin && now.height == to.height)) {
@@ -750,6 +764,13 @@ public class HomeScreen extends FrameLayout {
             if (v.getId() == View.NO_ID) v.setId(View.generateViewId());
             v.setNextFocusLeftId(i == 0 ? v.getId() : View.NO_ID);
             v.setNextFocusRightId(i == n - 1 ? v.getId() : View.NO_ID);
+        }
+        if (campus() && n > 0) {
+            View last = dockRow.getChildAt(n - 1);
+            last.setNextFocusRightId(campusAppsTile.getId());
+            campusAppsTile.setNextFocusLeftId(last.getId());
+            campusAppsTile.setNextFocusRightId(campusSettingsTile.getId());
+            campusSettingsTile.setNextFocusLeftId(campusAppsTile.getId());
         }
     }
 
@@ -798,11 +819,13 @@ public class HomeScreen extends FrameLayout {
         if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? Math.min(w - 68, 186) : 150), px(where == DOCK ? h - 126 : 78)));
+            int logoW = where == DOCK ? (campus() ? Math.min(w - 58, 140) : Math.min(w - 68, 186)) : 150;
+            int logoH = where == DOCK ? (campus() ? 86 : h - 126) : 78;
+            col.addView(icon, new LinearLayout.LayoutParams(px(logoW), px(logoH)));
         } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(w - 64), px(h - 110)));
+            col.addView(icon, new LinearLayout.LayoutParams(px(w - 64), px(campus() && where == DOCK ? h - 68 : h - 110)));
         } else {
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setColorFilter(grey());
@@ -811,7 +834,7 @@ public class HomeScreen extends FrameLayout {
             col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? h - 128 : 82), px(where == DOCK ? h - 128 : 82)));
         }
         TextView name = new TextView(ctx);
-        style(name, where == DOCK ? 34 : 30, Chrome.COND_M);
+        style(name, where == DOCK ? (campus() ? 26 : 34) : 30, Chrome.COND_M);
         if (t.lightSurface) name.setTextColor(Chrome.INK);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
@@ -824,7 +847,7 @@ public class HomeScreen extends FrameLayout {
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 60));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(14);
+        nlp.topMargin = px(campus() && where == DOCK ? 7 : 14);
         col.addView(name, nlp);
         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
         if (where == DOCK) {
@@ -1015,6 +1038,64 @@ public class HomeScreen extends FrameLayout {
         return b;
     }
 
+    TicketTile campusUtilityTile(String label, String iconAsset, View.OnClickListener click) {
+        TicketTile t = focusTile(32, 1.04f);
+        t.setId(View.generateViewId());
+        t.lightSurface = true;
+        ImageView icon = new ImageView(ctx);
+        icon.setImageBitmap(bitmap("ui/" + iconAsset + ".png"));
+        icon.setColorFilter(Chrome.PURPLE);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(px(58), px(58), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        ilp.topMargin = px(25);
+        t.addView(icon, ilp);
+        TextView name = new TextView(ctx);
+        style(name, 26, Chrome.COND_M);
+        name.setTextColor(Chrome.INK);
+        name.setText(label);
+        name.setGravity(Gravity.CENTER);
+        t.appName = name;
+        FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-1, px(38), Gravity.BOTTOM);
+        nlp.bottomMargin = px(15);
+        t.addView(name, nlp);
+        t.setOnClickListener(click);
+        return t;
+    }
+
+    void applyCampusMode(boolean enabled) {
+        if (campusAppsTile == null || campusSettingsTile == null) return;
+        int visibility = enabled ? View.VISIBLE : View.GONE;
+        campusAppsTile.setVisibility(visibility);
+        campusSettingsTile.setVisibility(visibility);
+        if (dockFooter != null) dockFooter.setVisibility(enabled ? View.GONE : View.VISIBLE);
+        if (enabled) {
+            campusAppsTile.setLayoutParams(at(1390, 530, 190, 166));
+            campusSettingsTile.setLayoutParams(at(1610, 530, 190, 166));
+            imageBtn.setVisibility(View.GONE);
+            gridBtn.setVisibility(View.GONE);
+            settingsBtn.setVisibility(View.GONE);
+            gamesBtn.setVisibility(View.GONE);
+            partyBtn.setVisibility(View.GONE);
+            moviesBtn.setVisibility(View.GONE);
+            vpnBtn.setVisibility(View.GONE);
+            moonBtn.setVisibility(View.GONE);
+        } else {
+            imageBtn.setVisibility(View.VISIBLE);
+            gridBtn.setVisibility(View.VISIBLE);
+            settingsBtn.setVisibility(View.VISIBLE);
+            gamesBtn.setVisibility(View.VISIBLE);
+            partyBtn.setVisibility(View.VISIBLE);
+            moviesBtn.setVisibility(serverOn("srv_movies") ? View.VISIBLE : View.GONE);
+            vpnBtn.setVisibility(serverOn("srv_vpn") ? View.VISIBLE : View.GONE);
+            moonBtn.setVisibility("off".equals(prefs.getString("night", "off")) ? View.GONE : View.VISIBLE);
+        }
+        fixTopFocus();
+        if (dockBuilt) {
+            layoutDock(false);
+            fixDockEdges();
+        }
+    }
+
     // Movies and VPN are for people with a home server. Off by default (Settings > Server features).
     boolean serverOn(String key) { return "on".equals(prefs.getString(key, "off")); }
 
@@ -1028,6 +1109,11 @@ public class HomeScreen extends FrameLayout {
 
     // Packs the round buttons against the right, so a hidden one leaves no gap. The moon keeps the slot left of the rest.
     void layoutTop() {
+        if (campus()) {
+            for (View v : new View[] {vpnBtn, partyBtn, gamesBtn, moviesBtn, moonBtn, imageBtn, gridBtn, settingsBtn})
+                if (v != null) v.setVisibility(View.GONE);
+            return;
+        }
         int x = 1920 - 140 - 76 * 4 - 24 * 3;
         for (View v : new View[] {vpnBtn, partyBtn, gamesBtn, moviesBtn, moonBtn}) {
             if (v == null) continue;
