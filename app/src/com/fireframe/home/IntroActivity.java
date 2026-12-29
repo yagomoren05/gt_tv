@@ -68,7 +68,9 @@ public class IntroActivity extends Activity implements SurfaceHolder.Callback {
         if (leaving) return;
         leaving = true;
         try {
-            startActivity(new Intent(this, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
+            startActivity(new Intent(this, MainActivity.class)
+                    .putExtra(MainActivity.EXTRA_SKIP_INTRO_ONCE, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));
         } catch (RuntimeException e) { /* stays on whatever was open */ }
         finish();
     }

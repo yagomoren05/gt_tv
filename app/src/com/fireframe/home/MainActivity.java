@@ -9,6 +9,7 @@ import android.view.ViewTreeObserver;
 
 // FireFrame as an app: the Home screen in a window of its own. See HomeScreen for everything else.
 public class MainActivity extends Activity {
+    static final String EXTRA_SKIP_INTRO_ONCE = "com.fireframe.home.SKIP_INTRO_ONCE";
     HomeScreen screen;
 
     @Override
@@ -26,12 +27,20 @@ public class MainActivity extends Activity {
         screen = new HomeScreen(this);
         screen.applyExtras(getIntent());
         setContentView(screen);
+        showIntroForLaunch(getIntent());
     }
 
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
         screen.applyExtras(intent);
+        showIntroForLaunch(intent);
+    }
+
+    private void showIntroForLaunch(Intent intent) {
+        if (intent != null && intent.getBooleanExtra(EXTRA_SKIP_INTRO_ONCE, false)) return;
+        if (!"on".equals(Updater.prefs(this).getString("intro", "on")) || !IntroActivity.available(this)) return;
+        IntroActivity.show(this);
     }
 
     @Override
