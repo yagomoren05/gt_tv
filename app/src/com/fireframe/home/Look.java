@@ -28,8 +28,8 @@ final class Look {
         clockSize = size;
         s.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.px(size));
         if (s.campus()) {
-            s.clock.setLayoutParams(s.at(300, 94 - size * 3 / 5, -2, -2));   // GT TV: 160 px right, past the GT logo
-            s.dateLine.setLayoutParams(s.at(326 + Math.round(size * 2.45f), 78, -2, -2));
+            s.clock.setLayoutParams(s.at(150, 330 - (size - 66) / 2, -2, -2)); // Large clock inside the glass welcome panel
+            s.dateLine.setLayoutParams(s.at(160, 438, -2, -2));
         } else {
             s.clock.setLayoutParams(s.at(300, 60, -2, -2));
             s.dateLine.setLayoutParams(s.at(302, 74 + size, -2, -2));

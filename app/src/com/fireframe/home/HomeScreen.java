@@ -204,7 +204,7 @@ public class HomeScreen extends FrameLayout {
         root.addView(wallFade, new FrameLayout.LayoutParams(-1, -1));
         View scrim = new View(ctx);
         scrim.setBackgroundColor(Chrome.PAPER);
-        scrim.setAlpha(0.94f);
+        scrim.setAlpha(0.10f);
         root.addView(scrim, new FrameLayout.LayoutParams(-1, px(202)));
 
         brand = new Brand(this);

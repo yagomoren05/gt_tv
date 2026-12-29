@@ -87,7 +87,7 @@ final class SettingsPages {
         new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
         new Setting("drawer_labels", "App names in the drawer", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
-        new Setting("glass", "Bar shade", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Light", "Normal", "Dark"}),
+        new Setting("glass", "Bar shade", "light", new String[] {"light", "normal", "dark"}, new String[] {"Light", "Normal", "Dark"}),
         new Setting("recent", "Recently used apps", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("hidden_apps_open", "Hidden apps", "", null, null), // not a value: OK opens the list (openSettingsPage)
     };

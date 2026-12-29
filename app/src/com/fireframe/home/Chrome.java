@@ -112,7 +112,7 @@ final class Chrome {
         Paint p = ui.p;
         p.setStyle(Paint.Style.FILL);
         p.setShader(new LinearGradient(0, 0, Ui.W, Ui.H,
-                new int[] {0xd9f4f6f7, 0xcdf2efe9, 0xd4e9edf2}, null, Shader.TileMode.CLAMP));
+                new int[] {0x9cf4f6f7, 0x94f2efe9, 0x98e9edf2}, null, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, Ui.W, Ui.H, p);
         p.setShader(null);
         // A quiet ambient glint gives the wallpaper a soft, layered finish without a bright overlay.
@@ -131,15 +131,15 @@ final class Chrome {
         p.setColor(0x1c102235);
         c.drawRoundRect(new RectF(l, t + 10, r, b + 10), radius, radius, p);
         p.setShader(new LinearGradient(0, t, 0, b,
-                new int[] {0xe8ffffff, 0xd9fbfcfd, 0xc8f7f5f0}, null, Shader.TileMode.CLAMP));
+                new int[] {0xd5ffffff, 0xc5fbfcfd, 0xb9f7f5f0}, null, Shader.TileMode.CLAMP));
         c.drawRoundRect(box, radius, radius, p);
         p.setShader(null);
         p.setStyle(Paint.Style.STROKE);
         p.setStrokeWidth(2f);
-        p.setColor(0xbfffffff);
+        p.setColor(0xaaffffff);
         c.drawRoundRect(new RectF(l + 1, t + 1, r - 1, b - 1), radius, radius, p);
         p.setStrokeWidth(1f);
-        p.setColor(0x9ab49a63);
+        p.setColor(0x7ab49a63);
         c.drawLine(l + radius, b - 1, r - radius, b - 1, p);
         p.setStyle(Paint.Style.FILL);
     }
