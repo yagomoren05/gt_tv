@@ -14,7 +14,7 @@ import org.json.JSONObject;
 // from grey to colour as the download goes, the title, a gold bar and the time left. It asks the movie bridge
 // every few seconds and draws nothing at all while there is nothing to show. Over the banner, under the menus.
 final class DownloadBar extends View {
-    private static final float L = 480, T = 26, R = 990, B = 174;   // where it sits in the 1920 by 1080 canvas
+    private static final float L = 92, T = 730, R = 1198, B = 976;   // lower-left card in the Georgia Tech layout
     private static final long CYCLE = 7000;
 
     private static final class Item {
@@ -169,7 +169,7 @@ final class DownloadBar extends View {
         Chrome.card(c, ui, L, T, R, B, Chrome.PAPER, 7);
         ui.frame(c, L + 5, T + 5, R - 5, B - 5, done ? Chrome.GOLD : Chrome.PURPLE, done ? 3 : 2);
         // the poster, grey first, then colour from the bottom as the download goes
-        float pw = 76, ph = 114, px = L + 20, py = T + 17;
+        float pw = 136, ph = 178, px = L + 24, py = T + 34;
         box.set(px, py, px + pw, py + ph);
         Bitmap bm = MoviesApi.poster(it.poster, this::tick);
         float p = done ? 1f : search ? 0f : Math.max(0f, Math.min(1f, it.shown));
@@ -187,7 +187,7 @@ final class DownloadBar extends View {
             }
         }
         ui.frame(c, px, py, px + pw, py + ph, done ? Chrome.GOLD : Chrome.INK, 2);
-        float x0 = px + pw + 22, x1 = R - 24, w = x1 - x0;
+        float x0 = px + pw + 24, x1 = R - 28, w = x1 - x0;
         // eyebrow, with a small diamond that breathes
         float pulse = done ? 1f : .55f + .45f * (float) Math.sin(now / 380.0);
         ui.p.setStyle(Paint.Style.FILL);
@@ -222,7 +222,7 @@ final class DownloadBar extends View {
         }
         ui.frame(c, x0, by, x1, by + bh, Chrome.INK, 1.5f);
         // under it: the big percentage on the left, the time and the size on the right
-        float my = T + 126;
+        float my = T + 158;
         if (done) {
             ui.text(c, "READY", x0, my, 30, 0xff1f7a47, Chrome.SLAB, Paint.Align.LEFT);
             ui.caps(c, "OPEN JELLYFIN TO WATCH", x1, my - 2, 16, Chrome.MUTED, 4, Paint.Align.RIGHT);

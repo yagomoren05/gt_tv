@@ -23,13 +23,15 @@ final class Look {
 
     // The clock's size, and the date and weather line under it, which moves with it.
     void applyClockSize() {
-        int size = "small".equals(s.prefs.getString("clock_size", "normal")) ? 54 : "large".equals(s.prefs.getString("clock_size", "normal")) ? 84 : 66;
+        String pref = s.prefs.getString("clock_size", "normal");
+        int size = "small".equals(pref) ? 54 : "large".equals(pref) ? 84 : 66;
+        if (s.campus()) size = "small".equals(pref) ? 68 : "large".equals(pref) ? 98 : 86;
         if (clockSize == size) return;
         clockSize = size;
         s.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.px(size));
         if (s.campus()) {
-            s.clock.setLayoutParams(s.at(150, 330 - (size - 66) / 2, -2, -2)); // Large clock inside the glass welcome panel
-            s.dateLine.setLayoutParams(s.at(160, 438, -2, -2));
+            s.clock.setLayoutParams(s.at(150, 309 - (size - 86) / 2, -2, -2));
+            s.dateLine.setLayoutParams(s.at(160, 420, -2, -2));
         } else {
             s.clock.setLayoutParams(s.at(300, 60, -2, -2));
             s.dateLine.setLayoutParams(s.at(302, 74 + size, -2, -2));
