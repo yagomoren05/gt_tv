@@ -14,9 +14,11 @@ final class Brand extends View {
     // The site's own tokens live in Chrome (PAPER, INK, PURPLE, GOLD, TECH_GOLD, ...) with the fonts and the shared widgets.
     static Typeface BLOCK = Typeface.create("sans-serif-condensed", Typeface.BOLD); // Chrome.init swaps in Barlow Condensed
     private final Ui ui;
+    private final HomeScreen home;
 
     Brand(HomeScreen s) {
         super(s.ctx);
+        home = s;
         ui = new Ui(s.ctx);
     }
 
@@ -24,37 +26,66 @@ final class Brand extends View {
         c.save();
         Ui.fit(c, getWidth(), getHeight());
         Chrome.brandBackground(c, ui);
-        Chrome.glassSurface(c, ui, 92, 38, 1828, 174, 34);
-        Chrome.glassSurface(c, ui, 120, 196, 1800, 630, 38);
-        // GT TV: the Tech Tower as it is, on the left (the GT logo lives in the top left corner of the screen now)
-        Chrome.image(c, "brand/site/techtower.png", 150, 226, 680, 626, 255);
+
+        // A calm header with the system actions floating in their own glass capsule.
+        Chrome.glassSurface(c, ui, 92, 38, 1180, 174, 36);
+        Chrome.glassSurface(c, ui, 1206, 38, 1828, 174, 36);
+
+        // Two hero cards keep the clock and the campus artwork in the first glance.
+        Chrome.glassSurface(c, ui, 92, 210, 986, 452, 40);
+        Chrome.glassSurface(c, ui, 1012, 210, 1828, 452, 40);
+
+        // A pair of content cards anchor the bottom of the screen without crowding the app row.
+        Chrome.glassSurface(c, ui, 92, 686, 1168, 920, 38);
+        Chrome.glassSurface(c, ui, 1194, 686, 1828, 920, 38);
 
         layout(ui);
-        ui.p.setStyle(Paint.Style.FILL);
-        ui.p.setColor(0x66cfbd98);
-        c.drawRoundRect(new RectF(1264, 278, 1408, 322), 22, 22, ui.p);
-        ui.p.setStyle(Paint.Style.STROKE);
-        ui.p.setStrokeWidth(1.5f);
-        ui.p.setColor(0x9ab49a63);
-        c.drawRoundRect(new RectF(1264, 278, 1408, 322), 22, 22, ui.p);
-        ui.p.setStyle(Paint.Style.FILL);
-        ui.caps(c, "EST. 1885", 1404, 310, 25, Chrome.INK, 4, Paint.Align.RIGHT);
-        ui.rect(c, 706, 332, 1398, 336, Chrome.GOLD);
+        // Georgia Tech wordmark and its quiet campus signature.
+        ui.rect(c, 315, 68, 318, 145, 0x9ab49a63);
         for (int i = 0; i < TITLE.length(); i++) {
-            if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue; // Buzz has the T
+            if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue;
             letter(c, ui, TITLE.charAt(i), LX[i], lbase, lsize, i >= T_AT);
         }
-        Chrome.rule(c, ui, 700, 1404, 474, Chrome.GOLD);
-        ui.caps(c, "ATLANTA, GA", 700, 524, 23, Chrome.MUTED, 5, Paint.Align.LEFT);
-        ui.caps(c, "RAMBLIN' RECK", 1404, 524, 23, Chrome.PURPLE, 5, Paint.Align.RIGHT);
+        ui.caps(c, "ATLANTA, GA  ·  EST. 1885", 360, 158, 22, Chrome.MUTED, 3.2f, Paint.Align.LEFT);
 
-        ui.rect(c, 1437, 260, 1441, 574, Chrome.GOLD);
-        chapterShield(c);
-        ui.caps(c, "SINCE 1961", 1611, 600, 22, Chrome.INK, 5, Paint.Align.CENTER);
-        ui.rect(c, 690, 658, 1230, 662, 0x9ab49a63);
+        // Greeting and place are part of the glass, while the live clock/date are native views.
+        ui.caps(c, "WELCOME BACK, YELLOW JACKETS", 152, 270, 21, Chrome.GOLD, 3.4f, Paint.Align.LEFT);
+        int hour = java.util.Calendar.getInstance().get(java.util.Calendar.HOUR_OF_DAY);
+        String greeting = hour < 12 ? "Good morning," : hour < 18 ? "Good afternoon," : "Good evening,";
+        ui.text(c, greeting, 572, 330, 42, Chrome.INK, Chrome.TEXT, Paint.Align.LEFT);
+        ui.text(c, "Yellow Jackets!", 572, 379, 43, Chrome.TECH_GOLD, Chrome.TEXT, Paint.Align.LEFT);
+        ui.caps(c, "PROGRESS AND SERVICE", 574, 422, 20, Chrome.INK, 3.5f, Paint.Align.LEFT);
+
+        ui.caps(c, "LIFE AT GEORGIA TECH", 1052, 256, 21, Chrome.GOLD, 3.4f, Paint.Align.LEFT);
+        ui.caps(c, "ATLANTA  ·  GEORGIA", 1780, 256, 18, Chrome.INK, 2.8f, Paint.Align.RIGHT);
+        Chrome.image(c, "brand/site/techtower.png", 1100, 270, 1435, 436, 255);
+        Chrome.image(c, "home/buzz.png", 1515, 270, 1786, 434, 255);
+
+        ui.caps(c, "CAMPUS SPOTLIGHT", 136, 730, 20, Chrome.GOLD, 3.5f, Paint.Align.LEFT);
+        Chrome.image(c, Chrome.reck(), 132, 752, 410, 892, 255);
+        ui.text(c, "YELLOW JACKETS", 448, 812, 42, Chrome.INK, Chrome.TEXT, Paint.Align.LEFT);
+        ui.text(c, "Progress and service", 450, 858, 27, Chrome.MUTED, Chrome.TEXT, Paint.Align.LEFT);
+
+        ui.caps(c, "ATLANTA, GEORGIA", 1236, 730, 20, Chrome.GOLD, 3.5f, Paint.Align.LEFT);
+        String weather = Weather.line(home.prefs);
+        if (weather.isEmpty()) {
+            ui.text(c, "Home of the", 1238, 790, 28, Chrome.INK, Chrome.TEXT, Paint.Align.LEFT);
+            ui.text(c, "Yellow Jackets", 1238, 832, 37, Chrome.TECH_GOLD, Chrome.TEXT, Paint.Align.LEFT);
+        } else {
+            ui.text(c, weather, 1238, 812, 34, Chrome.INK, Chrome.TEXT, Paint.Align.LEFT);
+            ui.text(c, home.prefs.getString("weather_city", "Atlanta"), 1238, 858, 27, Chrome.MUTED, Chrome.TEXT, Paint.Align.LEFT);
+        }
+        Chrome.image(c, "home/buzz.png", 1510, 742, 1790, 900, 255);
+
+        // The small page indicators echo the understated navigation in the reference.
+        Paint dot = ui.p;
+        dot.setStyle(Paint.Style.FILL);
+        for (int n = 0; n < 4; n++) {
+            dot.setColor(n == 0 ? Chrome.TECH_GOLD : 0x88909aa5);
+            c.drawCircle(912 + n * 40, 934, n == 0 ? 9 : 7, dot);
+        }
         c.restore();
     }
-
 
     // ---- The name: a clean, flat wordmark with discreet navy and champagne contrast ----
     static final String TITLE = "GEORGIA TECH";
@@ -66,15 +97,15 @@ final class Brand extends View {
     // Set the line to the available measure (also on a fallback face) and remember where each letter sits.
     static void layout(Ui ui) {
         if (lsize > 0) return;
-        float track = 5, raw = 0;
-        for (int i = 0; i < TITLE.length(); i++) raw += ui.width(TITLE.substring(i, i + 1), 100, Chrome.COND);
-        lsize = Math.min(100, 100 * (690 - track * (TITLE.length() - 1)) / raw);
-        float x = 700;
+        float track = 2.6f, raw = 0;
+        for (int i = 0; i < TITLE.length(); i++) raw += ui.width(TITLE.substring(i, i + 1), 70, Chrome.COND);
+        lsize = Math.min(70, 70 * (690 - track * (TITLE.length() - 1)) / raw);
+        float x = 360;
         for (int i = 0; i < TITLE.length(); i++) {
             LX[i] = x;
             x += ui.width(TITLE.substring(i, i + 1), lsize, Chrome.COND) + track;
         }
-        lbase = 408 + lsize * .34f;
+        lbase = 130;
         tW = ui.width("T", lsize, Chrome.COND);
         Rect r = new Rect();
         ui.p.setTypeface(Chrome.COND);

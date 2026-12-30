@@ -82,7 +82,7 @@ final class SettingsPages {
     static final Setting[] DOCK_SETTINGS = {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Solid bar", "Separate tiles"}),
+        new Setting("dock_style", "Dock style", "tiles", new String[] {"glass", "tiles"}, new String[] {"Solid bar", "Separate tiles"}),
         new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"White", "In colour"}),
         new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),

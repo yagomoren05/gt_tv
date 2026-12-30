@@ -232,7 +232,7 @@ public class HomeScreen extends FrameLayout {
         View gtLogo = new View(ctx) {
             @Override protected void onDraw(Canvas c) { Chrome.image(c, "brand/site/gt-paper.png", 0, 0, getWidth(), getHeight(), 255); }
         };
-        base.addView(gtLogo, at(140, 62, 130, 82));
+        base.addView(gtLogo, at(140, 66, 142, 88));
         base.addView(clock, at(300, 60, -2, -2));
 
         // Under the clock: the date and the weather, if they're turned on in the settings.
@@ -611,17 +611,17 @@ public class HomeScreen extends FrameLayout {
 
     // Dock size, in the 1920x1080 layout. Compact fits a seventh app on the dock.
     boolean compact() { return "compact".equals(prefs.getString("dock_size", "normal")); }
-    int tileW() { return (compact() ? 224 : 264) - (dockTiles() ? 8 : 0); }
-    int tileH() { return compact() ? 208 : 236; }
+    int tileW() { return (compact() ? 196 : 220) - (dockTiles() ? 8 : 0); }
+    int tileH() { return compact() ? 148 : 168; }
 
     // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
     // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
-    boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
+    boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "tiles")); }
     boolean colorIcons() { return "color".equals(prefs.getString("icons", "white")); }
     String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
     int dockGapPx() { return px(8); } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
-    int dockVisible() { return compact() ? 7 : 6; }
+    int dockVisible() { return 7; }
 
     LinearLayout.LayoutParams dockTileParams() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(tileW()), px(tileH()));
@@ -702,7 +702,7 @@ public class HomeScreen extends FrameLayout {
         boolean tiles = dockTiles();
         int count = dockFit() && !tiles ? Math.min(dockVisible(), Math.max(1, dock.size())) : dockVisible();
         int height = tileH() + 32;
-        int[] box = {96, 808 - height / 2, 1728, height};
+        int[] box = {96, 570 - height / 2, 1728, height};
         glass.transparent = tiles;
         glass.invalidate();
         int viewport = count * dockStepPx();
@@ -798,20 +798,20 @@ public class HomeScreen extends FrameLayout {
         if (logo != null) {
             icon.setImageBitmap(logo(logo));
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? Math.min(w - 68, 186) : 150), px(where == DOCK ? h - 126 : 78)));
+            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? Math.min(w - 52, 164) : 150), px(where == DOCK ? h - 88 : 78)));
         } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(w - 64), px(h - 110)));
+            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? w - 52 : w - 64), px(where == DOCK ? h - 88 : h - 110)));
         } else {
             try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
             icon.setColorFilter(grey());
             icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
             rounded(icon, 4);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? h - 128 : 82), px(where == DOCK ? h - 128 : 82)));
+            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? h - 92 : 82), px(where == DOCK ? h - 92 : 82)));
         }
         TextView name = new TextView(ctx);
-        style(name, where == DOCK ? 34 : 30, Chrome.COND_M);
+        style(name, where == DOCK ? 29 : 30, Chrome.COND_M);
         if (t.lightSurface) name.setTextColor(Chrome.INK);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
@@ -824,7 +824,7 @@ public class HomeScreen extends FrameLayout {
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(px(w - 60));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(14);
+        nlp.topMargin = px(where == DOCK ? 8 : 14);
         col.addView(name, nlp);
         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
         if (where == DOCK) {

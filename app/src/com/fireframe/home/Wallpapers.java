@@ -157,28 +157,24 @@ final class Wallpapers {
         shownWallpaper = key;
         seenPhotoVersion = photoVersion;
         boolean campus = Brand.KEY.equals(key);
-        s.brand.setVisibility(campus ? View.VISIBLE : View.GONE);
-        s.clock.setTypeface(campus ? Chrome.COND : s.medium);
-        s.moveHint.setBackgroundColor(campus ? Brand.INK : android.graphics.Color.TRANSPARENT);
+        // Keep the glass home composition above every wallpaper choice.
+        s.brand.setVisibility(View.VISIBLE);
+        s.clock.setTypeface(Chrome.TEXT);
+        s.moveHint.setBackgroundColor(android.graphics.Color.TRANSPARENT);
         s.look.clockSize = 0;
         s.look.applyClockSize();
-        if (campus) {
-            s.wallFade.animate().cancel();
-            s.wallFade.setImageDrawable(null);
-            s.wallView.setImageDrawable(null);
-            return;
-        }
-        if (key.equals(cachedKey) && cachedPhoto != null) {
+        String imageKey = campus ? "sunrise" : key; // warm built-in photo behind the Georgia Tech home
+        if (imageKey.equals(cachedKey) && cachedPhoto != null) {
             setPhoto(cachedPhoto);
             return;
         }
         new Thread(() -> {
-            Bitmap b = decode(key);
+            Bitmap b = decode(imageKey);
             if (b == null) b = decode(WALLPAPERS[0][0]);
             final Bitmap photo = b;
             s.post(() -> {
                 if (!key.equals(shownWallpaper)) return;
-                cachedKey = key;
+                cachedKey = imageKey;
                 cachedPhoto = photo;
                 setPhoto(photo);
                 s.root.invalidate();
