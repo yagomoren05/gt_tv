@@ -407,9 +407,12 @@ public class HomeScreen extends FrameLayout {
             prefs.edit().putString("slide", slide).putLong("slide_at", System.currentTimeMillis()).apply();
         }
         if (city != null) settings.setCity(city.trim(), null);
-        if (fromDir != null && wall.copyPhotos(new File(fromDir)) && w == null) {
-            List<String> c = wall.choices();
-            for (String k : c) if (k.startsWith(Wallpapers.PHOTO)) { w = k; break; }
+        if (fromDir != null && wall.copyPhotos(new File(fromDir))) {
+            enablePersonalPhotos();
+            if (w == null) {
+                List<String> c = wall.choices();
+                for (String k : c) if (k.startsWith(Wallpapers.PHOTO)) { w = k; break; }
+            }
         }
         if (from != null && wall.customWallpaper() != null) {
             try (InputStream in = new FileInputStream(from); OutputStream out = new FileOutputStream(wall.customWallpaper())) {
@@ -418,10 +421,17 @@ public class HomeScreen extends FrameLayout {
             } catch (Exception e) {
                 return;
             }
+            enablePersonalPhotos();
         }
         if (w == null || !wall.choices().contains(w)) return;
         if (Wallpapers.CUSTOM.equals(w)) { Wallpapers.cachedKey = null; Wallpapers.photoVersion++; } // a new photo under the same name
         prefs.edit().putString("wallpaper", w).apply();
+        wall.showWallpaper(w);
+    }
+
+    private void enablePersonalPhotos() {
+        String source = prefs.getString("bg_source", Brand.KEY);
+        if (!"all".equals(source) && !"photos".equals(source)) prefs.edit().putString("bg_source", "all").apply();
     }
 
     // Called whenever this screen comes to the front: catch up on changes made by the other copy
