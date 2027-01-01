@@ -15,7 +15,7 @@ This repository customizes FireFrame; its Android package remains `com.fireframe
 
 | Amazon's home screen (example) | GT TV |
 | --- | --- |
-| ![Stock Fire TV home screen with a sports betting ad and autoplaying trailers](docs/before.jpg) | ![FireFrame home screen with a glass dock of apps](docs/home.jpg) |
+| ![Stock Fire TV home screen with a sports betting ad and autoplaying trailers](docs/before.jpg) | ![Home screen with the clock, the date and the glass GT logo](docs/home.jpg) |
 
 The stock Fire TV image above is an example from upstream FireFrame, not a Xiaomi TV screenshot. The app screenshot beside it and the screenshots below also show the inherited launcher layout, not captures of the current Georgia Tech artwork.
 
@@ -23,13 +23,13 @@ The stock Fire TV image above is an example from upstream FireFrame, not a Xiaom
 
 ## What you get
 
-- **A Georgia Tech home screen by default.** The home screen uses GT colours and branding, with Tech Tower and Ramblin' Reck artwork, plus the app dock and wallpaper choices.
+- **A Georgia Tech home screen by default.** White and gold, with the GT logo as a piece of glass, a large clock and the date. No apps until you press Down. Buzz still drops by for the T of Tech.
 - **The Home button opens GT TV** when Android TV has it selected as the home app. The install script sets the preferred home app and saves the previous one for undo.
 - **GT intro and screensaver videos.** The optional intro video is local/private and is not included in Git. Personal screensaver videos can be supplied from a folder or USB; see `./fireframe.sh videos`.
-- **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
-- **Folders** on the dock, with their own names. See [Folders](#folders).
-- **Move mode.** Hold OK on a dock app: it lifts, the others wiggle, and Left and Right move it. See [Moving apps on the dock](#moving-apps-on-the-dock).
-- **Settings on the TV.** Clock style and size, date, weather, dock size and style, a dynamic dock that's only as wide as its apps, white or colour icons, Down to open all apps, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
+- **All your apps on a gold page**, one press of Down away. Your favourites are in the top row, the rest under it by name. Hold OK on any app to put it in the top row, put it in a folder, hide it or uninstall it.
+- **Folders** in the top row, with their own names. See [Folders](#folders).
+- **Move mode.** Hold OK on an app in the top row: it lifts, the others wiggle, and Left and Right move it. See [Moving apps in the top row](#moving-apps-in-the-top-row).
+- **Settings on the TV.** Clock style and size, date, weather, app size, a top row with or without glass, one colour or colour icons, labels, glass darkness, and English or German. All off or automatic until you change them. See [Settings](#settings).
 - **A setup guide** on the TV on a fresh install, and `./fireframe.sh setup` on your computer. Amazon package groups are offered only on Fire OS; Android TV setups skip them.
 - **Wallpapers.** Five public domain NASA photos of Earth at night, your own photo, a folder of photos as a slideshow, or the Wikimedia or NASA picture of the day. Wallpapers fade into each other.
 - **Night mode.** A warm dark veil, on with the moon button or on a schedule, optionally over other apps too (Beta).
@@ -43,11 +43,11 @@ The stock Fire TV image above is an example from upstream FireFrame, not a Xiaom
 
 ## Screenshots
 
-All taken on a Fire TV Stick HD.
+The two below come from a simulated Android 11 TV.
 
-| App drawer | Moving an app on the dock |
+| All apps | Moving an app in the top row |
 | --- | --- |
-| ![FireFrame app drawer listing every installed Fire TV app](docs/drawer.jpg) | ![FireFrame dock menu with Move left, Move right and Remove from Home](docs/menu.jpg) |
+| ![Gold page with the top row of apps and all the others under it](docs/drawer.jpg) | ![Move mode, with the menu to take the app out of the top row under it](docs/menu.jpg) |
 
 The built-in wallpapers, all public domain photos from NASA:
 
@@ -189,17 +189,17 @@ Off by default: turn it on in the settings. Amazon's own menu then stays as it i
 
 A long press on the Home button opens Amazon's menu with profiles, apps, sleep, display mirroring and settings. FireFrame spots it opening and puts its own version in front: the wallpaper dimmed, the clock, the date and the weather top left, and the five choices on a glass dock. Back closes it and Amazon's menu under it.
 
-Each choice does what Amazon's does: **Profiles** presses Amazon's profile tile (Amazon only lets its own apps open the picker), **Apps** opens FireFrame's app drawer, **Sleep** puts the TV in standby, **Mirror display** opens the mirroring screen and **Settings** opens Amazon's settings. Sleep needs Android 9 or newer, so Fire OS 6 doesn't show it, and on Fire OS 6 Amazon's own menu stays, as FireFrame has no accessibility service there. Amazon's menu can flash for a moment before FireFrame's covers it. Turn it off in the settings if you prefer Amazon's. Nothing is stored or sent.
+Each choice does what Amazon's does: **Profiles** presses Amazon's profile tile (Amazon only lets its own apps open the picker), **Apps** opens FireFrame's apps, **Sleep** puts the TV in standby, **Mirror display** opens the mirroring screen and **Settings** opens Amazon's settings. Sleep needs Android 9 or newer, so Fire OS 6 doesn't show it, and on Fire OS 6 Amazon's own menu stays, as FireFrame has no accessibility service there. Amazon's menu can flash for a moment before FireFrame's covers it. Turn it off in the settings if you prefer Amazon's. Nothing is stored or sent.
 
 ## Folders
 
-Hold OK on a dock app (or press Menu), press Up, and pick **Create folder**: a folder with that app takes its place on the dock. In the app drawer, the same menu entry puts the app in a new folder on the dock. OK on a folder opens it. To put more apps in, use the **+** at the end of the open folder. In the dock's move mode (below), the Menu key makes a folder with the app you just moved past, or puts the app in the folder it is next to. Hold OK on an app inside a folder to take it out again. A folder with no apps left goes away by itself. Renaming needs the keyboard, so open FireFrame from the app list rather than straight after Home.
+Hold OK on an app in the top row (or press Menu), press Down, and pick **Create folder**: a folder with that app takes its place. On the apps under it, the same menu entry puts the app in a new folder in the top row. OK on a folder opens it. To put more apps in, use the **+** at the end of the open folder. In move mode (below), the Menu key makes a folder with the app you just moved past, or puts the app in the folder it is next to. Hold OK on an app inside a folder to take it out again. A folder with no apps left goes away by itself. Renaming needs the keyboard, so open FireFrame from the app list rather than straight after Home.
 
-**Hide app** in an app's menu (drawer, folder or dock) removes it from FireFrame's lists without touching the system, which is useful for Amazon apps that can't be uninstalled. To really switch them off, use `./fireframe.sh debloat`. **Dock and apps > Hidden apps** lists the hidden ones, and OK on one shows it again in its old place.
+**Hide app** in an app's menu (top row, list or folder) removes it from FireFrame's lists without touching the system, which is useful for Amazon apps that can't be uninstalled. To really switch them off, use `./fireframe.sh debloat`. **Apps > Hidden apps** lists the hidden ones, and OK on one shows it again in its old place.
 
-## Moving apps on the dock
+## Moving apps in the top row
 
-Hold OK on a dock app. It lifts, the other tiles wiggle, and two pulsing arrows show it can move. **Left** and **Right** move it, **OK** puts it down, **Back** puts it back where it was. **Up** and **Down** reach a small menu above it (remove it from the dock, make a folder), and **Menu** makes a folder with the app you just passed. Pressing the Menu key on a dock app does the same as holding OK.
+Hold OK on an app in the top row. It lifts, the other tiles wiggle, and two pulsing arrows show it can move. **Left** and **Right** move it, **OK** puts it down, **Back** puts it back where it was. **Down** and **Up** move through a small menu under it (remove it from the top row, make a folder), and **Menu** makes a folder with the app you just passed. Pressing the Menu key on the app does the same as holding OK.
 
 ## Settings
 
@@ -220,16 +220,14 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Night mode > Night strength | Light, Medium (default), Strong |
 | Night mode > Night from / until | 20:00 to 23:00 (default 22:00), 5:00 to 8:00 (default 6:00) |
 | Night mode > Also in other apps (Beta) | Off, On. On: dims everything with a window above all apps while it is night. Off by default because it uses extra resources; may not dim protected video on every device. |
-| Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
-| Dock and apps > Dynamic dock | Off, On. On: the dock is centred and only as wide as its apps, so one app gives a one-tile dock. It changes size like a drop of liquid |
-| Dock and apps > Dock style | Glass bar (default), Separate tiles. Separate tiles: no glass bar, the tiles sit a little lower with a gap between them, and only whole tiles are in view (five, or six when compact). The dock scrolls one tile at a time, and arrows at the screen edges show that more apps are off to that side. Dynamic dock has no effect here |
-| Dock and apps > App icons | White (default), In colour. In colour: every app shows its own icon in colour instead of the white logo or grey icon, on the dock, in folders and in the app drawer |
-| Dock and apps > Down opens all apps | Off (default), On. On: Down on a dock tile opens the app drawer, like the grid button at the top |
-| Dock and apps > Labels | Always (default), Only when selected, Never. The name under each dock app |
-| Dock and apps > App names in the drawer | On (default), Off |
-| Dock and apps > Glass | Light, Normal, Dark. How dark the dock is |
-| Dock and apps > Recently used apps | On (default), Off. A row of the last apps at the top of the app drawer |
-| Dock and apps > Hidden apps | The number of apps hidden from FireFrame (see Folders). OK opens them, and OK on one shows it again |
+| Apps > App size | Normal, Compact. Six or seven apps in a row |
+| Apps > Top row as wide as its apps | Off, On. On: the top row is centred, and one app gives a one-tile row. It changes size like a drop of liquid |
+| Apps > Top row | On glass (default), Without glass |
+| Apps > App icons | In colour (default): every app shows its own icon. One colour: navy logos and grey icons instead |
+| Apps > App names in the top row | Always (default), Only when selected, Never |
+| Apps > App names in the list | On (default), Off |
+| Apps > Glass | Frosted, Normal, Clear. How much milk is in the glass of the top row, the buttons, the name and the date |
+| Apps > Hidden apps | The number of apps hidden from FireFrame (see Folders). OK opens them, and OK on one shows it again |
 | Block Amazon home screen (Fire OS) | On, Off. This setting controls the Fire TV overlay only; it has no role in Android TV's standard home-app selection. |
 | Updates > | Check for updates (checks right away; the row shows the result). Automatic update check (On = once a day, Off = never). Install update (appears when a newer release is known; Android asks for one OK on the TV) |
 | Quick menu (Beta) | Off, On. On: a long press on Home shows FireFrame's own menu instead of Amazon's (see below). Off by default |
@@ -239,7 +237,7 @@ Weather comes from [Open-Meteo](https://open-meteo.com), a free service with no 
 
 **Crash guard.** If FireFrame crashes three times within five minutes, it pauses itself for an hour: it stops covering Amazon's home screen and the quick menu, with a one-time message on the TV, so you are never stuck. Opening FireFrame from the app list resumes it at once.
 
-**Uninstall.** An app's menu (long OK in the drawer or on the dock) has **Uninstall** for apps you installed yourself; Android shows its usual confirmation. System apps can't be uninstalled, so use **Hide app** for those.
+**Uninstall.** An app's menu (long OK) has **Uninstall** for apps you installed yourself; Android shows its usual confirmation. System apps can't be uninstalled, so use **Hide app** for those.
 
 ## Your own wallpaper
 
@@ -292,11 +290,11 @@ The list of what was turned off is saved on the TV as well as in this folder, so
 
 | Remote | Does |
 | --- | --- |
-| Left, Right | move along the dock |
-| Up | reach the wallpaper, apps and settings buttons |
+| Down | from the clock: open the apps (OK does too) |
+| Arrows | move through the apps. The settings and wallpaper buttons are top right, above them |
 | OK | open an app |
-| Hold OK, or press Menu (☰) | move an app, take it off the dock, or add one from the app drawer |
-| Back | close a menu or the app drawer |
+| Hold OK, or press Menu (☰) | move an app in the top row, take it out, or add another |
+| Back | close a menu, or go from the apps back to the clock. Up from the top buttons does too |
 
 ## FAQ
 

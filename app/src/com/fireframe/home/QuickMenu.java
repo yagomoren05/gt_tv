@@ -19,17 +19,20 @@ final class QuickMenu {
     // The quick menu is a Beta feature. This is its default for a new install.
     static final String HUD_DEFAULT = "off";
 
-    static final int HUD_PROFILE = 0, HUD_APPS = 1, HUD_SLEEP = 2, HUD_MIRROR = 3, HUD_SETTINGS = 4, HUD_GAMES = 5, HUD_PARTY = 6, HUD_MOVIES = 7, HUD_VPN = 8;
+    static final int HUD_PROFILE = 0, HUD_APPS = 1, HUD_SLEEP = 2, HUD_MIRROR = 3, HUD_SETTINGS = 4, HUD_GAMES = 5, HUD_PARTY = 6, HUD_MOVIES = 7, HUD_VPN = 8, HUD_IMAGE = 9;
     ViewGroup hudLayer;
 
     View hudTile(int kind, String label, final int which) {
-        FrameLayout t = s.focusTile(32, 1.04f);
+        HomeScreen.TicketTile t = s.focusTile(HomeScreen.CHOICE, 1.05f);
         LinearLayout col = new LinearLayout(s.ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
-        col.addView(new HudIcon(s, kind), new LinearLayout.LayoutParams(s.px(82), s.px(82)));
+        HudIcon icon = new HudIcon(s, kind);
+        t.onGlow = f -> icon.setColor(Ui.mix(Glass.LABEL, Glass.ON_FOCUS, f));
+        col.addView(icon, new LinearLayout.LayoutParams(s.px(64), s.px(64)));
         TextView name = new TextView(s.ctx);
-        s.style(name, 28, s.medium);
+        s.style(name, 25, s.ui.body);
+        t.ink(name, Glass.LABEL, Glass.ON_FOCUS);
         name.setMaxLines(2);
         name.setGravity(Gravity.CENTER);
         name.setText(label);
@@ -49,18 +52,18 @@ final class QuickMenu {
     void openHud() {
         if (hudLayer != null) return;
         FrameLayout layer = new FrameLayout(s.ctx);
+        layer.setClipChildren(false);
         layer.addView(new GlassView(s, 0, 0xD0000000), new FrameLayout.LayoutParams(-1, -1));
         TextView time = new TextView(s.ctx);
-        s.style(time, 66, s.medium);
-        time.setShadowLayer(s.px(16), 0, s.px(2), 0x40000000);
+        s.style(time, 72, s.ui.bold);
         time.setText(s.clock.getText());
         layer.addView(time, s.at(140, 60, -2, -2));
         if (s.dateLine.getVisibility() == View.VISIBLE) {
             TextView date = new TextView(s.ctx);
-            s.style(date, 28, s.medium);
+            s.style(date, 28, s.ui.body);
             date.setAlpha(0.85f);
             date.setText(s.dateLine.getText());
-            layer.addView(date, s.at(142, 140, -2, -2));
+            layer.addView(date, s.at(142, 152, -2, -2));
         }
         int[] kinds = {HUD_PROFILE, HUD_APPS, HUD_SLEEP, HUD_MIRROR, HUD_SETTINGS};
         String[] labels = {"Profiles", "Apps", "Sleep", "Mirror display", "Settings"};

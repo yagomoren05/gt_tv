@@ -10,7 +10,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -58,7 +57,7 @@ final class SettingsPages {
 
     static final String[] SLIDE_VALUES = {"0", "1", "5", "15", "60"}; // minutes; 0 is off
     static final String[] OFF_ON = {"off", "on"}, OFF_ON_SHOWN = {"Off", "On"}, OFF_ON_SHOWN_REV = {"On", "Off"};
-    static final int[] GLASS_TINTS = {0x1A000000, 0x2E000000, 0x66000000}; // light, normal, dark
+    static final int[] GLASS_TINTS = {0xB3FFFFFF, 0x6BFFFFFF, 0x2EFFFFFF}; // how much milk is in the glass: frosted, normal, clear
     static final String[] NIGHT_STRENGTHS = {"light", "medium", "strong"};
     static final float[] NIGHT_ALPHAS = {0.28f, 0.42f, 0.58f};
 
@@ -80,15 +79,13 @@ final class SettingsPages {
         new Setting("night_until", "Night until", "6", new String[] {"5", "6", "7", "8"}, new String[] {"5:00", "6:00", "7:00", "8:00"}),
     };
     static final Setting[] DOCK_SETTINGS = {
-        new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
-        new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("dock_style", "Dock style", "tiles", new String[] {"glass", "tiles"}, new String[] {"Solid bar", "Separate tiles"}),
-        new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"White", "In colour"}),
-        new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
-        new Setting("drawer_labels", "App names in the drawer", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
-        new Setting("glass", "Bar shade", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Light", "Normal", "Dark"}),
-        new Setting("recent", "Recently used apps", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
+        new Setting("dock_size", "App size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
+        new Setting("dock_fit", "Top row as wide as its apps", "off", OFF_ON, OFF_ON_SHOWN),
+        new Setting("dock_style", "Top row", "glass", new String[] {"glass", "tiles"}, new String[] {"On glass", "Without glass"}),
+        new Setting("icons", "App icons", "color", new String[] {"color", "white"}, new String[] {"In colour", "One colour"}),
+        new Setting("labels", "App names in the top row", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
+        new Setting("drawer_labels", "App names in the list", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
+        new Setting("glass", "Glass", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Frosted", "Normal", "Clear"}),
         new Setting("hidden_apps_open", "Hidden apps", "", null, null), // not a value: OK opens the list (openSettingsPage)
     };
     static final Setting[] UPDATE_SETTINGS = {
@@ -110,7 +107,7 @@ final class SettingsPages {
         new Setting("Background", BACKGROUND_SETTINGS),
         new Setting("idle", "Idle screen", "5", new String[] {"0", "2", "5", "10", "20"}, new String[] {"Off", "2 min", "5 min", "10 min", "20 min"}),
         new Setting("Night mode", NIGHT_SETTINGS),
-        new Setting("Dock and apps", DOCK_SETTINGS),
+        new Setting("Apps", DOCK_SETTINGS),
         new Setting("amazon_block", "Block Amazon home screen", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("Server features", SERVER_SETTINGS),
         new Setting("Updates", UPDATE_SETTINGS),
@@ -183,24 +180,42 @@ final class SettingsPages {
         try { return s.pm.getPackageInfo(s.ctx.getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
 
+    private static int pageIcon(Setting[] rows) {
+        return rows == NIGHT_SETTINGS ? QuickMenu.HUD_SLEEP : rows == DOCK_SETTINGS ? QuickMenu.HUD_APPS : QuickMenu.HUD_SETTINGS;
+    }
+
     // One page of settings: a list of rows. Some rows open a page of their own.
     void openSettingsPage(String titleText, final Setting[] rows, View anchor, boolean top) {
         FrameLayout layer = new FrameLayout(s.ctx);
         layer.addView(new GlassView(s, 0, 0xA6000000), new FrameLayout.LayoutParams(-1, -1));
-        final TextView title = s.pageTitle(layer, "OK  SELECT      BACK  RETURN");
+        // What the page is about on the left, its rows on the right.
+        final String under = top ? "FireFrame " + currentVersion() : null;
+        final TextView title = new TextView(s.ctx) {
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                c.save();
+                Ui.fit(c, getWidth(), getHeight());
+                Glass.side(c, s.ui, getText().toString(), under != null ? under : L.t("Settings"));
+                Glass.hints(c, s.ui, "OK  SELECT      BACK  RETURN", 440, 1004);
+                c.restore();
+            }
+        };
+        layer.addView(title, new FrameLayout.LayoutParams(-1, -1));
+        layer.addView(new HudIcon(s, pageIcon(rows), Glass.ACCENT), s.at(380, 360, 120, 120));
 
         final List<Runnable> redraw = new ArrayList<>();
         final String titleKey = titleText;
         redraw.add(() -> title.setText(top ? L.t("Settings") : L.t(titleKey)));
         LinearLayout list = new LinearLayout(s.ctx);
         list.setOrientation(LinearLayout.VERTICAL);
+        list.setClipChildren(false);
         View first = null;
         for (final Setting st : rows) {
-            FrameLayout row = s.focusTile(24, 1f);
+            HomeScreen.TicketTile row = s.focusTile(HomeScreen.ROW, 1.025f);
             final TextView label = new TextView(s.ctx), value = new TextView(s.ctx);
-            s.style(label, 30, s.medium);
-            s.style(value, 32, Chrome.COND_M);
-            value.setTextColor(Chrome.GOLD2);
+            s.style(label, 30, s.ui.body);
+            s.style(value, 28, s.ui.body);
+            row.ink(label, Glass.LABEL, Glass.ON_FOCUS);
+            row.ink(value, Glass.ACCENT, Glass.ON_FOCUS_2);
             label.setPadding(s.px(32), 0, 0, 0);
             value.setPadding(0, 0, s.px(32), 0);
             row.addView(label, new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL));
@@ -243,8 +258,8 @@ final class SettingsPages {
                     for (Runnable r : pageRedraws) r.run();
                 }
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(1640), s.px(84));
-            lp.bottomMargin = s.px(8);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(960), s.px(84));
+            lp.bottomMargin = s.px(12);
             list.addView(row, lp);
             if (first == null) first = row;
         }
@@ -253,16 +268,9 @@ final class SettingsPages {
         all.run();
         settingsRefresh = () -> { for (Runnable r : pageRedraws) r.run(); };
 
-        ScrollView sv = new ScrollView(s.ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        sv.setClipToPadding(false);
-        sv.setPadding(s.px(140), s.px(20), s.px(140), s.px(80));
+        MenuScroll sv = new MenuScroll(s, 40, 24);
         sv.addView(list);
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -1);
-        slp.topMargin = s.px(188);
-        slp.bottomMargin = s.px(132);
-        layer.addView(sv, slp);
+        layer.addView(sv, s.at(820, 54, 1040, 972));
         s.openLayer(layer, anchor, first);
     }
 
@@ -320,24 +328,25 @@ final class SettingsPages {
         title.setText(titleText);
 
         final EditText input = new EditText(s.ctx);
-        s.style(input, 40, s.medium);
+        s.style(input, 38, s.ui.body);
         input.setSingleLine(true);
         input.setHint(L.t("Type a name and press OK"));
-        input.setHintTextColor(0x80FFFFFF);
+        input.setHintTextColor(0x990A1F33);
         input.setText(initial);
         input.setSelection(input.length());
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setPadding(s.px(28), s.px(18), s.px(28), s.px(18));
         GradientDrawable box = new GradientDrawable();
-        box.setColor(Chrome.PURPLE3);
-        box.setStroke(s.px(3), Chrome.GOLD);
+        box.setColor(0xCCFFFFFF);
+        box.setCornerRadius(s.px(28));
+        box.setStroke(s.px(3), Glass.GOLD_BOTTOM); // it has the focus for as long as the page is open
         input.setBackground(box);
-        layer.addView(input, s.at(140, 190, 1100, 100));
+        layer.addView(input, s.at(130, 200, 1100, 96));
 
         final TextView status = new TextView(s.ctx);
-        s.style(status, 26, s.medium);
-        status.setAlpha(0.75f);
-        layer.addView(status, s.at(144, 312, -2, -2));
+        s.style(status, 26, s.ui.body);
+        status.setTextColor(Glass.SECONDARY);
+        layer.addView(status, s.at(134, 318, -2, -2));
 
         final Runnable close = () -> {
             if (!s.layers.isEmpty() && s.layers.get(s.layers.size() - 1) == layer) {

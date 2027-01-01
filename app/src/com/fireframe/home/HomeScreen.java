@@ -20,7 +20,6 @@ import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.graphics.Typeface;
-import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.provider.Settings;
 import android.text.TextUtils;
@@ -37,7 +36,6 @@ import android.widget.GridLayout;
 import android.widget.HorizontalScrollView;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -103,7 +101,7 @@ public class HomeScreen extends FrameLayout {
         "com.amazon.ftv.profilepicker", "com.amazon.ftv.screensaver", "com.amazon.ssm",
         "com.amazon.vizzini.ftvcds", "com.android.providers.downloads.ui"));
 
-    static final int DOCK = 0, DRAWER = 1, FOLDER = 2, PICK = 3; // where an app's tile is shown; PICK: choosing apps for a folder
+    static final int DOCK = 0, DRAWER = 1, FOLDER = 2, PICK = 3; // where an app's tile is shown: the top row, the list under it, a folder, or a page to choose apps
     static final String HIDDEN_TOKEN = "hidden"; // the grid of hidden apps; OK on one shows it again
 
     final DecelerateInterpolator ease = new DecelerateInterpolator(2f);
@@ -114,10 +112,23 @@ public class HomeScreen extends FrameLayout {
     PackageManager pm;
     int screenW, screenH;
     float s;
-    Typeface medium, semibold;
     FrameLayout root, base;
     ImageView wallView, wallFade; // wallFade fades the next photo in over wallView
-    GlassView glass;
+    GlassView glass, topBar, namePane; // the panes of glass: the dock, under the round buttons, under the name
+    LinearLayout hero; // the date, the clock and the greeting
+    GlassView datePane; // the glass under the date
+    // The home screen is two screens. At rest: the wallpaper, the logo, the name, the date and the clock. Down opens the
+    // apps, a gold page with the top row of apps (the dock), the list of all the others under it, and the round buttons.
+    FrameLayout apps;
+    boolean appsOpen;
+    private final android.graphics.Path arrow = new android.graphics.Path();
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    { line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); }
+    View rest; // has the focus while there is nothing to choose, so that the keys arrive
+    MenuScroll listScroll;
+    GridLayout list;
+    int heldKey; // the key that just switched screens: while it is held it does nothing else
+    TextView greeting, topName;
     LinearLayout dockRow;
     HorizontalScrollView dockScroller;
     TextView arrowLeft, arrowRight; // with separate tiles: more apps off to that side
@@ -132,7 +143,6 @@ public class HomeScreen extends FrameLayout {
     final List<ObjectAnimator> wiggles = new ArrayList<>(); // tiles wiggling while their menu is open
     final List<View> wiggling = new ArrayList<>();
     TextView moveHint;
-    final View dockFooter;
 
     // TextClock stops ticking in an overlay window, so the time is kept here: updated on the minute.
     // The same minute tick also keeps the date and weather, and moves the slideshow on.
@@ -145,6 +155,7 @@ public class HomeScreen extends FrameLayout {
             look.applyNight();
             wall.fetchDaily();
             look.updateDateLine();
+            look.updateGreeting();
             Weather.refresh(prefs, look::updateDateLine);
             removeCallbacks(this);
             postDelayed(this, 60000 - System.currentTimeMillis() % 60000);
@@ -167,7 +178,7 @@ public class HomeScreen extends FrameLayout {
     final BroadcastReceiver packagesChanged = new BroadcastReceiver() {
         @Override public void onReceive(Context c, Intent i) {
             appsChanged = true;
-            if (hasWindowFocus() && layers.isEmpty()) buildDock();
+            if (hasWindowFocus() && layers.isEmpty() && move.moving == null) buildDock();
         }
     };
 
@@ -190,11 +201,9 @@ public class HomeScreen extends FrameLayout {
         screenH = Math.min(dm.widthPixels, dm.heightPixels);
         s = screenW / 1920f; // laid out at 1920x1080, scaled to the real screen
         ui = new Ui(ctx);
-        medium = Chrome.TEXT;
-        semibold = Chrome.COND;
 
         root = this;
-        root.setBackgroundColor(0xFF000000);
+        root.setBackgroundColor(0xFFF8F4EA); // the paper of the wallpaper, until it is there
         wallView = new ImageView(ctx);
         wallView.setScaleType(ImageView.ScaleType.CENTER_CROP);
         root.addView(wallView, new FrameLayout.LayoutParams(-1, -1));
@@ -202,18 +211,17 @@ public class HomeScreen extends FrameLayout {
         wallFade.setScaleType(ImageView.ScaleType.CENTER_CROP);
         wallFade.setAlpha(0f);
         root.addView(wallFade, new FrameLayout.LayoutParams(-1, -1));
-        View scrim = new View(ctx);
-        scrim.setBackgroundColor(Chrome.PAPER);
-        scrim.setAlpha(0.94f);
-        root.addView(scrim, new FrameLayout.LayoutParams(-1, px(202)));
-
+        root.setClipChildren(false);
+        namePane = new GlassView(this, 44, look.glassTint());
+        root.addView(namePane, at(96, 50, Math.round(Brand.paneWidth(ui)), 88));
         brand = new Brand(this);
-        // Static printed artwork: keep it as one GPU texture instead of redrawing dozens of shapes under every focus animation.
+        // It does not change, so it is kept as one GPU texture.
         brand.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         root.addView(brand, new FrameLayout.LayoutParams(-1, -1));
         base = new FrameLayout(ctx);
+        base.setClipChildren(false); // the shadows of the glass reach past it
         root.addView(base, new FrameLayout.LayoutParams(-1, -1));
-        // Over the banner and the dock, under the menus: the rare gag where Buzz borrows the T of TECH.
+        // Over the name and the dock, under the menus: the gag where Buzz borrows the T of Tech.
         buzz = new BuzzGag(this);
         root.addView(buzz, new FrameLayout.LayoutParams(-1, -1));
         // The card for a movie that is downloading, in the header band. It draws nothing while there is nothing to show.
@@ -225,100 +233,124 @@ public class HomeScreen extends FrameLayout {
         nightScrim.setAlpha(0f);
         root.addView(nightScrim, new FrameLayout.LayoutParams(-1, -1));
 
-        clock = new TextView(ctx);
-        style(clock, 66, medium);
-        clock.setTextColor(Chrome.INK);
-        // GT TV: the Georgia Tech logo in the top left corner, like a channel's logo; the clock sits beside it.
-        View gtLogo = new View(ctx) {
-            @Override protected void onDraw(Canvas c) { Chrome.image(c, "brand/site/gt-paper.png", 0, 0, getWidth(), getHeight(), 255); }
-        };
-        base.addView(gtLogo, at(140, 66, 142, 88));
-        base.addView(clock, at(300, 60, -2, -2));
-
-        // Under the clock: the date and the weather, if they're turned on in the settings.
+        // On the left, the date and the weather, the clock, and a greeting.
+        hero = new LinearLayout(ctx);
+        hero.setOrientation(LinearLayout.VERTICAL);
         dateLine = new TextView(ctx);
-        style(dateLine, 30, Chrome.COND_M);
-        dateLine.setTextColor(Chrome.PURPLE);
+        style(dateLine, 36, ui.bold);
         dateLine.setVisibility(View.GONE);
-        base.addView(dateLine, at(302, 140, -2, -2));
+        clock = new TextView(ctx);
+        style(clock, 208, ui.bold);
+        clock.setLetterSpacing(-.045f);
+        clock.setFontFeatureSettings("tnum");
+        greeting = new TextView(ctx);
+        style(greeting, 32, ui.body);
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(-2, -2), klp = new LinearLayout.LayoutParams(-2, -2);
+        dlp.leftMargin = px(4);
+        klp.leftMargin = -px(6); // the numbers carry air on their left: this lines them up with the text
+        klp.topMargin = klp.bottomMargin = -px(8);
+        datePane = new GlassView(this, 40, look.glassTint());
+        datePane.setPadding(px(26), px(10), px(26), px(12));
+        datePane.addView(dateLine, new FrameLayout.LayoutParams(-2, -2));
+        hero.setClipChildren(false);
+        hero.addView(datePane, new LinearLayout.LayoutParams(-2, -2));
+        hero.addView(clock, klp);
+        hero.addView(greeting, new LinearLayout.LayoutParams(dlp));
+        base.addView(hero, at(96, 160, 980, 600));
 
-        // Top right: night mode (when turned on in the settings), wallpaper, all apps, settings.
-        moonBtn = addIconView(new HudIcon(this, QuickMenu.HUD_SLEEP, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 4, new View.OnClickListener() {
-            @Override public void onClick(View v) { look.toggleNight(); }
-        });
-        gamesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_GAMES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 2, new View.OnClickListener() {
-            @Override public void onClick(View v) { openOwn(GamesActivity.class); }
-        });
-        moviesBtn = addIconView(new HudIcon(this, QuickMenu.HUD_MOVIES, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100 * 3, new View.OnClickListener() {
-            @Override public void onClick(View v) { openOwn(MoviesActivity.class); }
-        });
-        partyBtn = addIconView(new HudIcon(this, QuickMenu.HUD_PARTY, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3 - 100, new View.OnClickListener() {
-            @Override public void onClick(View v) { openOwn(PartyActivity.class); }
-        });
-        vpnBtn = addIconView(new HudIcon(this, QuickMenu.HUD_VPN, Chrome.PURPLE), 1920 - 140 - 76 * 4 - 24 * 3, new View.OnClickListener() {
-            @Override public void onClick(View v) { toggleVpn(); }
-        });
-        refreshVpn();
-        imageBtn = addIcon("image", 1920 - 140 - 76 * 3 - 24 * 2, new View.OnClickListener() {
-            @Override public void onClick(View v) { wall.nextWallpaper(); }
-        });
-        gridBtn = addIcon("grid_view", 1920 - 140 - 76 * 2 - 24, new View.OnClickListener() {
-            @Override public void onClick(View v) { openDrawer(v); }
-        });
-        settingsBtn = addIcon("settings", 1920 - 140 - 76, new View.OnClickListener() {
-            @Override public void onClick(View v) { openSettingsMenu(v); }
-        });
-        for (View v : new View[] {imageBtn, gridBtn, settingsBtn}) {
-            View child = ((FrameLayout) v).getChildAt(0);
-            if (child instanceof ImageView) ((ImageView) child).setColorFilter(Chrome.PURPLE);
-        }
-        applyServerFeatures();
-
-        caption = new TextView(ctx);
-        style(caption, 22, medium);
-        caption.setBackgroundColor(Chrome.PURPLE3);
-        caption.setPadding(px(8), 0, px(8), 0);
-        caption.setAlpha(0);
-        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.RIGHT);
-        clp.topMargin = px(158);
-        clp.rightMargin = px(140);
-        base.addView(caption, clp);
-
-        dockFooter = new View(ctx) {
+        rest = new View(ctx) {
+            // The arrow at the bottom: press Down for the apps.
             @Override protected void onDraw(Canvas c) {
                 c.save();
                 c.scale(s, s);
-                Chrome.glassSurface(c, ui, 92, 3, 1828, 61, 28);
-                Chrome.hints(c, ui, dock.isEmpty() ? "OK  ADD APPS" : "OK  OPEN      HOLD OK  MOVE", 30, true);
+                arrow.rewind();
+                arrow.moveTo(926, 980);
+                arrow.lineTo(960, 1012);
+                arrow.lineTo(994, 980);
+                if (Glass.onDark()) { // a bright spot of a dark photo can be under it
+                    line.setStrokeWidth(13);
+                    line.setColor(0x50000000);
+                    c.drawPath(arrow, line);
+                }
+                line.setStrokeWidth(8);
+                line.setColor(Glass.homeInk());
+                c.drawPath(arrow, line);
                 c.restore();
             }
         };
-        base.addView(dockFooter, at(0, 946, 1920, 64));
+        rest.setFocusable(true);
+        rest.setFocusableInTouchMode(true);
+        rest.setContentDescription(L.t("Home"));
+        if (android.os.Build.VERSION.SDK_INT >= 26) rest.setDefaultFocusHighlightEnabled(false);
+        base.addView(rest, at(0, 0, 1920, 1080));
+
+        apps = new FrameLayout(ctx);
+        apps.setClipChildren(false);
+        apps.setVisibility(View.GONE);
+        base.addView(apps, new FrameLayout.LayoutParams(-1, -1));
+        GlassView page = new GlassView(this, 0, 0);
+        page.gold = true;
+        apps.addView(page, new FrameLayout.LayoutParams(-1, -1));
+        TextView appsTitle = new TextView(ctx) {
+            @Override protected void onDraw(Canvas c) {
+                c.save();
+                c.scale(s, s);
+                float w = ui.text(c, L.t("Apps"), 0, 62, 60, Glass.LABEL, ui.bold, android.graphics.Paint.Align.LEFT);
+                ui.text(c, L.t("Hold OK for options"), w + 28, 62, 25, Glass.SECONDARY, ui.body, android.graphics.Paint.Align.LEFT);
+                c.restore();
+            }
+        };
+        apps.addView(appsTitle, at(96, 50, 800, 88));
+        list = new GridLayout(ctx);
+        list.setClipChildren(false);
+        listScroll = new MenuScroll(this, 0, 20);
+        listScroll.addView(list);
+        apps.addView(listScroll, at(108, 424, 1712, 656));
+
+        // Top right, on one pane of glass: night mode, movies and the VPN (when turned on in the settings), games,
+        // party mode, wallpaper, settings. layoutTop puts them in their places.
+        topBar = new GlassView(this, 44, look.glassTint());
+        apps.addView(topBar, at(1400, 50, 424, 88));
+        topName = new TextView(ctx);
+        style(topName, 25, ui.body);
+        topName.setAlpha(0);
+        apps.addView(topName, at(0, 50, -2, 88));
+        topName.setGravity(Gravity.CENTER_VERTICAL);
+        moonBtn = topButton(QuickMenu.HUD_SLEEP, "Night mode", v -> look.toggleNight());
+        moviesBtn = topButton(QuickMenu.HUD_MOVIES, "Movies", v -> openOwn(MoviesActivity.class));
+        gamesBtn = topButton(QuickMenu.HUD_GAMES, "Games", v -> openOwn(GamesActivity.class));
+        partyBtn = topButton(QuickMenu.HUD_PARTY, "Party", v -> openOwn(PartyActivity.class));
+        vpnBtn = topButton(QuickMenu.HUD_VPN, "VPN", v -> toggleVpn());
+        refreshVpn();
+        imageBtn = topButton(QuickMenu.HUD_IMAGE, "Wallpaper", v -> wall.nextWallpaper());
+        settingsBtn = topButton(QuickMenu.HUD_SETTINGS, "Settings", this::openSettingsMenu);
+        applyServerFeatures();
+
+        caption = new TextView(ctx);
+        style(caption, 25, ui.body);
+        caption.setBackground(Glass.panel(px(28), px(1.5f)));
+        caption.setPadding(px(26), px(13), px(26), px(13));
+        caption.setAlpha(0);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        clp.bottomMargin = px(130); // over the arrow
+        base.addView(caption, clp);
 
         // MoveMode still owns the hint text and visibility, including the folder target.
         moveHint = new TextView(ctx) {
             @Override protected void onDraw(Canvas c) {
                 c.save();
                 Ui.fit(c, getWidth(), getHeight());
-                Chrome.background(c, ui);
-                Chrome.header(c, ui, "Move", null);
-                Chrome.hints(c, ui, "LEFT RIGHT  MOVE      UP DOWN  MENU      OK  DONE      BACK  CANCEL", 976);
-                if (move.moving != null) {
-                    String target = move.mergeTarget();
-                    if (target != null) {
-                        String prefix = target.startsWith(Folders.FOLDER_PREFIX) ? "Into " : "Folder with ";
-                        Chrome.ticket(c, ui, prefix + move.labelOf(target), 960, 227, 860, 70, false);
-                        Chrome.keycap(c, ui, "MENU", 544, 227, true);
-                    }
-                }
+                String target = move.moving == null ? null : move.mergeTarget();
+                Glass.movePage(c, ui, target == null ? null
+                        : String.format(L.t(target.startsWith(Folders.FOLDER_PREFIX) ? "Into %s" : "Folder with %s"), move.labelOf(target)));
                 c.restore();
             }
         };
         moveHint.setVisibility(View.GONE);
-        base.addView(moveHint, new FrameLayout.LayoutParams(-1, -1));
+        apps.addView(moveHint, new FrameLayout.LayoutParams(-1, -1));
 
-        // The dock: a printed strip, its apps scrolling sideways inside it.
-        glass = new GlassView(this, 46, look.glassTint());
+        // The dock: a pane of glass, its apps scrolling sideways inside it.
+        glass = new GlassView(this, 54, look.glassTint());
         dockScroller = new HorizontalScrollView(ctx) {
             @Override
             protected int computeScrollDeltaToGetChildRectOnScreen(Rect r) {
@@ -334,12 +366,13 @@ public class HomeScreen extends FrameLayout {
         dockScroller.setHorizontalScrollBarEnabled(false);
         dockScroller.setOverScrollMode(View.OVER_SCROLL_NEVER);
         dockRow = new LinearLayout(ctx);
+        dockRow.setClipToPadding(false);
         dockRow.setClipChildren(false); // focused tiles grow a little past the row
         dockRow.addOnLayoutChangeListener((rv, l1, t1, r1, b1, l0, t0, r0, b0) -> updateArrows());
-        dockScroller.setClipChildren(true);
+        dockScroller.setClipChildren(false); // the glass around it does the clipping
         dockScroller.addView(dockRow, new FrameLayout.LayoutParams(-2, -1));
         glass.addView(dockScroller, new FrameLayout.LayoutParams(-1, -1));
-        base.addView(glass, at(96, 674, 1728, 268));
+        apps.addView(glass, at(96, 170, 1728, 236));
         arrowLeft = dockArrow("‹");
         arrowRight = dockArrow("›");
 
@@ -347,6 +380,7 @@ public class HomeScreen extends FrameLayout {
         buildDock();
         look.applyNight();
         look.applyClockSize();
+        look.applyTone();
     }
 
     @Override
@@ -393,7 +427,7 @@ public class HomeScreen extends FrameLayout {
         String city = intent == null ? null : intent.getStringExtra("weather_city");
         if (intent != null && "run".equals(intent.getStringExtra("welcome"))) post(welcome::start); // from fireframe.sh setup
         if (intent != null && "apps".equals(intent.getStringExtra("open"))) { // from the quick menu
-            post(() -> { if (layers.isEmpty() && move.moving == null) openDrawer(dockRow.getChildCount() > 0 ? dockRow.getChildAt(0) : base); });
+            post(() -> { if (layers.isEmpty()) openApps(true); });
         }
         String set = intent == null ? null : intent.getStringExtra("set"); // "night=manual,dock_size=compact"
         if (set != null) {
@@ -439,7 +473,7 @@ public class HomeScreen extends FrameLayout {
     // menus and go back to the dock.
     static long homeResetAt; // when the overlay last took a Home press
     boolean snap; // while set, a focus change shows at once instead of fading
-    View nightScrim, moonBtn, imageBtn, gridBtn, settingsBtn, gamesBtn, partyBtn, moviesBtn, vpnBtn;
+    View nightScrim, moonBtn, imageBtn, settingsBtn, gamesBtn, partyBtn, moviesBtn, vpnBtn;
     VpnSwitch.Watch vpnWatch;
 
     // The overlay must not pass its focus on to the first button when it hides or shows: that button would be lit
@@ -470,23 +504,96 @@ public class HomeScreen extends FrameLayout {
         look.applyClockSize();
         tick.run();
         Updater.check(ctx, () -> showCaption(String.format(L.t("FireFrame %s is out. Update it from Settings, top right."), Updater.available(ctx))));
-        if (reset) while (!layers.isEmpty()) closeLayer();
+        if (reset) {
+            while (!layers.isEmpty()) closeLayer();
+            closeApps(false);
+        }
         if (!wall.wallpaperKey().equals(wall.shownWallpaper) || wall.seenPhotoVersion != Wallpapers.photoVersion) wall.showWallpaper(wall.wallpaperKey());
         if ((appsChanged || seenDockVersion != dockVersion || builtTileW != tileW() || !dockLook().equals(builtLook)) && layers.isEmpty()) buildDock();
-        if (!layers.isEmpty() || dockRow.getChildCount() == 0) return;
+        if (!layers.isEmpty()) return;
         View f = findFocus();
         // Both copies keep focus on the same dock app, so swapping one for the other can't be seen.
         if (reset || f == null || f.getParent() == dockRow) {
             snap = true;
-            dockRow.getChildAt(Math.min(lastDock, dockRow.getChildCount() - 1)).requestFocus();
+            focusHome();
             snap = false;
         }
+    }
+
+    // Where the focus belongs when nothing else has it: the last app of the top row, or nowhere to be seen at rest.
+    void focusHome() {
+        if (!appsOpen) rest.requestFocus();
+        else if (dockRow.getChildCount() > 0) dockRow.getChildAt(Math.min(lastDock, dockRow.getChildCount() - 1)).requestFocus();
+    }
+
+    // Down: the gold page rises over the home screen.
+    void openApps(boolean animate) {
+        if (appsOpen) return;
+        appsOpen = true;
+        apps.setVisibility(View.VISIBLE);
+        rest.setFocusable(false);
+        apps.animate().cancel();
+        if (animate) {
+            apps.setAlpha(0);
+            apps.setTranslationY(px(70));
+            apps.animate().alpha(1).translationY(0).setDuration(260).setInterpolator(ease).withLayer().withEndAction(null).start();
+        } else {
+            apps.setAlpha(1);
+            apps.setTranslationY(0);
+        }
+        listScroll.scrollTo(0, 0);
+        lastDock = 0;
+        buzz.setVisibility(View.INVISIBLE);
+        downloads.setVisibility(View.INVISIBLE);
+        boolean was = snap;
+        snap = true;
+        focusHome();
+        snap = was;
+    }
+
+    // Back, Up from the top, or Home: back to the clock.
+    void closeApps(boolean animate) {
+        if (!appsOpen) return;
+        if (move.moving != null) move.endMove(false);
+        appsOpen = false;
+        rest.setFocusable(true);
+        rest.setFocusableInTouchMode(true);
+        rest.requestFocus();
+        buzz.setVisibility(View.VISIBLE);
+        downloads.setVisibility(View.VISIBLE);
+        apps.animate().cancel();
+        if (animate) apps.animate().alpha(0).translationY(px(70)).setDuration(200).setInterpolator(ease).withLayer()
+                .withEndAction(() -> { if (!appsOpen) apps.setVisibility(View.GONE); }).start();
+        else apps.setVisibility(View.GONE);
+    }
+
+    private boolean atTop(View f) {
+        if (f != null) for (View v : topButtons()) if (v == f) return true;
+        return false;
     }
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         armIdle();
         if (move.moving != null) return move.moveKey(e);
+        int key = e.getKeyCode();
+        boolean down = e.getAction() == KeyEvent.ACTION_DOWN;
+        if (heldKey != 0 && key == heldKey) {
+            if (!down || e.getRepeatCount() == 0) heldKey = 0;
+            if (!down || e.getRepeatCount() > 0) return true;
+        }
+        if (layers.isEmpty() && !appsOpen) { // the clock: Down opens the apps, and so does OK
+            if (key == KeyEvent.KEYCODE_DPAD_DOWN && down || (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER) && !down) {
+                if (down) heldKey = key;
+                openApps(true);
+                return true;
+            }
+        }
+        if (layers.isEmpty() && appsOpen && down && key == KeyEvent.KEYCODE_DPAD_UP && e.getRepeatCount() == 0 && atTop(findFocus())) {
+            heldKey = key;
+            closeApps(true);
+            return true;
+        }
         // A held OK that arrives as a long-press event (adb, some remotes) picks up the dock tile too.
         if ((e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER || e.getKeyCode() == KeyEvent.KEYCODE_ENTER)
                 && e.getAction() == KeyEvent.ACTION_DOWN && (e.getFlags() & KeyEvent.FLAG_LONG_PRESS) != 0 && layers.isEmpty()) {
@@ -497,16 +604,11 @@ public class HomeScreen extends FrameLayout {
             }
         }
         if (e.getKeyCode() == KeyEvent.KEYCODE_BACK) {
-            if (e.getAction() == KeyEvent.ACTION_UP && !layers.isEmpty()) closeLayer();
-            return true; // home screen: nothing behind it
-        }
-        if (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_DOWN && e.getAction() == KeyEvent.ACTION_DOWN && layers.isEmpty()
-                && "on".equals(prefs.getString("down_apps", "off"))) {
-            View f = findFocus();
-            if (f != null && f.getParent() == dockRow) {
-                openDrawer(f);
-                return true;
+            if (e.getAction() == KeyEvent.ACTION_UP) {
+                if (!layers.isEmpty()) closeLayer();
+                else closeApps(true);
             }
+            return true; // home screen: nothing behind it
         }
         return super.dispatchKeyEvent(e);
     }
@@ -619,19 +721,21 @@ public class HomeScreen extends FrameLayout {
         }
     }
 
-    // Dock size, in the 1920x1080 layout. Compact fits a seventh app on the dock.
+    // Dock size, in the 1920x1080 layout. Compact fits a seventh app on the dock. A tile is the app's card and,
+    // under it, the room for its name.
     boolean compact() { return "compact".equals(prefs.getString("dock_size", "normal")); }
-    int tileW() { return (compact() ? 196 : 220) - (dockTiles() ? 8 : 0); }
-    int tileH() { return compact() ? 148 : 168; }
+    int tileW() { return compact() ? 211 : 252; }
+    int tileH() { return (compact() ? 126 : 150) + dockUnder(); }
+    int dockUnder() { return look.labelsNever() ? 0 : GRID_NAME; }
 
-    // Dock style "Separate tiles": no glass bar, the tiles sit lower with a gap between them, and only whole tiles
-    // are in view: the dock scrolls one tile at a time and arrows show that more apps are off to the side.
-    boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "tiles")); }
-    boolean colorIcons() { return "color".equals(prefs.getString("icons", "white")); }
-    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
-    int dockGapPx() { return px(8); } // on each side of a tile
+    // Dock style "Separate tiles": the same dock without the glass under it. Only whole tiles are in view: the dock
+    // scrolls one tile at a time and arrows show that more apps are off to the side.
+    boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
+    boolean colorIcons() { return "color".equals(prefs.getString("icons", "color")); }
+    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "color"); }
+    int dockGapPx() { return px(16); } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
-    int dockVisible() { return 7; }
+    int dockVisible() { return compact() ? 7 : 6; }
 
     LinearLayout.LayoutParams dockTileParams() {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(px(tileW()), px(tileH()));
@@ -652,11 +756,11 @@ public class HomeScreen extends FrameLayout {
 
     TextView dockArrow(String symbol) {
         TextView a = new TextView(ctx);
-        style(a, 36, Chrome.COND);
+        style(a, 40, ui.body);
         a.setText(symbol);
         a.setGravity(Gravity.CENTER);
         a.setVisibility(View.GONE);
-        base.addView(a, at(0, 0, 50, 50));
+        apps.addView(a, at(0, 0, 50, 50));
         return a;
     }
 
@@ -685,8 +789,8 @@ public class HomeScreen extends FrameLayout {
         Map<String, String> apps = installed();
         View focused = findFocus();
         int keep = focused != null && focused.getParent() == dockRow ? dockRow.indexOfChild(focused) : 0;
+        int keepInList = focused != null && focused.getParent() == list ? list.indexOfChild(focused) : -1;
         dock = dockApps(apps);
-        dockFooter.invalidate();
         builtTileW = tileW();
         builtLook = dockLook();
         layoutDock(dockBuilt);
@@ -697,12 +801,42 @@ public class HomeScreen extends FrameLayout {
             dockRow.addView(t, dockTileParams());
         }
         if (dock.isEmpty()) {
-            View add = plusTile();
+            View add = plusTile(DOCK_TILE);
             add.setOnClickListener(folders::openDockPicker);
             dockRow.addView(add, dockTileParams());
         }
         fixDockEdges();
-        if (layers.isEmpty()) dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
+        buildList(apps);
+        if (!layers.isEmpty() || !appsOpen) return;
+        if (keepInList >= 0 && list.getChildCount() > 0) list.getChildAt(Math.min(keepInList, list.getChildCount() - 1)).requestFocus();
+        else if (!atTop(findFocus())) dockRow.getChildAt(Math.min(keep, dockRow.getChildCount() - 1)).requestFocus();
+    }
+
+    // The list under the top row: every other app, by name. One in the top row or in a folder there is not repeated.
+    void buildList(Map<String, String> all) {
+        list.removeAllViews();
+        int cols = dockVisible(), w = tileW() + 16, h = (compact() ? 126 : 150) + 16 + GRID_NAME; // level with the top row
+        list.setColumnCount(cols);
+        Set<String> above = new HashSet<>(dock);
+        for (String d : dock) if (d.startsWith(Folders.FOLDER_PREFIX)) above.addAll(folders.folderMembers(d));
+        for (Map.Entry<String, String> a : all.entrySet()) {
+            if (above.contains(a.getKey())) continue;
+            View t = tile(a.getKey(), a.getValue(), w, h, DRAWER, null);
+            t.setId(View.generateViewId());
+            GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
+            lp.width = px(w);
+            lp.height = px(h);
+            lp.leftMargin = lp.rightMargin = dockGapPx() - px(8);
+            lp.topMargin = lp.bottomMargin = px(4);
+            list.addView(t, lp);
+        }
+        int n = list.getChildCount();
+        for (int i = 0; i < n; i++) { // the sides of the list are the end of it
+            View t = list.getChildAt(i);
+            if (i % cols == 0) t.setNextFocusLeftId(t.getId());
+            if (i % cols == cols - 1 || i == n - 1) t.setNextFocusRightId(t.getId());
+        }
+        listScroll.setVisibility(n == 0 ? View.GONE : View.VISIBLE);
     }
 
     boolean dockFit() { return "on".equals(prefs.getString("dock_fit", "off")); }
@@ -711,20 +845,22 @@ public class HomeScreen extends FrameLayout {
     void layoutDock(boolean animate) {
         boolean tiles = dockTiles();
         int count = dockFit() && !tiles ? Math.min(dockVisible(), Math.max(1, dock.size())) : dockVisible();
-        int height = tileH() + 32;
-        int[] box = {96, 570 - height / 2, 1728, height};
+        int height = tileH() + 28 + (dockUnder() > 0 ? 14 : 28); // the same margin above the cards as beside them
+        int[] box = {96, 170, 1728, height};
         glass.transparent = tiles;
         glass.invalidate();
         int viewport = count * dockStepPx();
-        int width = count == dockVisible() ? px(1728) : viewport + px(48);
+        int width = count == dockVisible() ? px(1728) : viewport + px(24);
         int side = (width - viewport) / 2;
         dockScroller.setPadding(side, 0, width - viewport - side, 0);
-        dockScroller.setClipToPadding(true);
-        dockRow.setPadding(0, px(16), 0, px(16));
-        boolean labelShown = !look.labelsOnFocus() && !look.labelsNever();
-        int arrowY = box[1] + 15, arrowH = labelShown ? tileH() - 60 : tileH(); // level with the icon, not the name
-        arrowLeft.setLayoutParams(at(96, arrowY, 24, arrowH));
-        arrowRight.setLayoutParams(at(1800, arrowY, 24, arrowH));
+        dockScroller.setClipToPadding(false); // what peeks out there is a shadow: the gap between tiles is wider
+        dockRow.setPadding(0, px(28), 0, 0);
+        int arrowY = box[1] + 28, arrowH = tileH() - dockUnder(); // level with the card, not the name
+        ((FrameLayout.LayoutParams) listScroll.getLayoutParams()).topMargin = px(box[1] + height + 18);
+        ((FrameLayout.LayoutParams) listScroll.getLayoutParams()).height = px(1080 - box[1] - height - 18);
+        listScroll.requestLayout();
+        arrowLeft.setLayoutParams(at(93, arrowY, 24, arrowH));
+        arrowRight.setLayoutParams(at(1803, arrowY, 24, arrowH));
         updateArrows();
         final FrameLayout.LayoutParams to = at(0, box[1], 1, height);
         to.width = width;
@@ -763,17 +899,7 @@ public class HomeScreen extends FrameLayout {
         }
     }
 
-    // The apps opened from FireFrame, latest first, for the "Recently used" row of the app drawer.
-    void noteRecent(String p) {
-        List<String> r = new ArrayList<>();
-        for (String x : prefs.getString("recent_apps", "").split(",")) if (!x.isEmpty() && !x.equals(p)) r.add(x);
-        r.add(0, p);
-        if (r.size() > 12) r = r.subList(0, 12);
-        prefs.edit().putString("recent_apps", TextUtils.join(",", r)).apply();
-    }
-
     void launch(final String p, String label) {
-        noteRecent(p);
         // The Appstore's screens are Amazon's launcher on Fire OS 7: leave them alone until Home.
         if (p.equals(HomeService.APPSTORE)) {
             HomeService.pause(false);
@@ -798,57 +924,7 @@ public class HomeScreen extends FrameLayout {
     // ---- Tiles ----
 
     View tile(final String p, String label, int w, int h, final int where, final String folder) {
-        TicketTile t = focusTile(32, 1.04f);
-        t.lightSurface = where == DOCK && campus();
-        LinearLayout col = new LinearLayout(ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER);
-        ImageView icon = new ImageView(ctx);
-        String logo = colorIcons() ? null : LOGOS.get(p);
-        if (logo != null) {
-            icon.setImageBitmap(logo(logo));
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? Math.min(w - 52, 164) : 150), px(where == DOCK ? h - 88 : 78)));
-        } else if (colorIcons()) { // the app's own icon, uncropped and in colour, as big as the tile allows
-            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
-            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? w - 52 : w - 64), px(where == DOCK ? h - 88 : h - 110)));
-        } else {
-            try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
-            icon.setColorFilter(grey());
-            icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            rounded(icon, 4);
-            col.addView(icon, new LinearLayout.LayoutParams(px(where == DOCK ? h - 92 : 82), px(where == DOCK ? h - 92 : 82)));
-        }
-        TextView name = new TextView(ctx);
-        style(name, where == DOCK ? 29 : 30, Chrome.COND_M);
-        if (t.lightSurface) name.setTextColor(Chrome.INK);
-        name.setSingleLine();
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        t.appName = name;
-        if (logo != null) {
-            t.mark = icon;
-            if (t.lightSurface) icon.setColorFilter(Chrome.PURPLE3);
-        }
-        name.setText(label);
-        name.setGravity(Gravity.CENTER);
-        name.setMaxWidth(px(w - 60));
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = px(where == DOCK ? 8 : 14);
-        col.addView(name, nlp);
-        t.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        if (where == DOCK) {
-            if (look.labelsOnFocus()) { // the name shows only while the tile is selected, and the icon fills the room
-                t.setTag(new Reveal(name, icon));
-            } else if (look.labelsNever()) {
-                name.setVisibility(View.GONE);
-                icon.setScaleX(HIDDEN_LABEL_SCALE);
-                icon.setScaleY(HIDDEN_LABEL_SCALE);
-            }
-        } else if ("off".equals(prefs.getString("drawer_labels", "on"))) {
-            name.setVisibility(View.GONE); // app drawer, folders and pickers
-        }
-
+        TicketTile t = gridApp(p, label, w, h, where == DOCK);
         t.setOnClickListener(v -> {
             if (where == PICK) { // choosing apps for a folder: this one goes in
                 folders.pickApp(p, folder);
@@ -871,32 +947,82 @@ public class HomeScreen extends FrameLayout {
         return t;
     }
 
-    static final float HIDDEN_LABEL_SCALE = 1.2f; // the icon grows a little when there is no name under it
+    static final int GRID_NAME = 46; // the room under a card for the app's name
 
-    // "Labels: Only when selected". An unselected tile shows just its icon, a little larger and in the middle of
-    // the tile; the selected one moves its icon up and smaller and fades its name in underneath.
-    class Reveal {
-        final View name, icon;
-        final float shift;
+    // An app on the dock, in the drawer, a folder or a picker: a card with the icon, and the name under it.
+    TicketTile gridApp(String p, String label, int w, int h, boolean onDock) {
+        TicketTile t = focusTile(onDock ? DOCK_TILE : CARD, onDock ? DOCK_LIFT : 1.07f);
+        boolean named = onDock ? !look.labelsNever() : !"off".equals(prefs.getString("drawer_labels", "on"));
+        t.under = named ? GRID_NAME : 0;
+        int face = h - t.under;
+        FrameLayout inside = new FrameLayout(ctx); // one view, so that icon and name wiggle together
+        ImageView icon = new ImageView(ctx);
+        String logo = colorIcons() ? null : LOGOS.get(p);
+        int iw, ih;
+        if (logo != null) {
+            icon.setImageBitmap(logo(logo));
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            t.mark = icon;
+            icon.setColorFilter(Chrome.PURPLE3);
+            iw = onDock ? w - 84 : 150;
+            ih = onDock ? face - 66 : 78;
+        } else {
+            appIcon(icon, p, 20);
+            iw = colorIcons() ? w - 64 : 88;
+            ih = colorIcons() ? face - (onDock ? 50 : 66) : 88; // a card has 8 of air on each side
+        }
+        FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(px(iw), px(ih), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        ilp.topMargin = px((face - ih) / 2f);
+        inside.addView(icon, ilp);
+        if (named) {
+            TextView name = tileName(t, label, onDock);
+            FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+            nlp.topMargin = px(face + (onDock ? 12 : 6));
+            nlp.leftMargin = nlp.rightMargin = px(onDock ? 2 : 10);
+            inside.addView(name, nlp);
+            if (onDock && look.labelsOnFocus()) t.setTag(new Reveal(name));
+        }
+        t.addView(inside, new FrameLayout.LayoutParams(-1, -1));
+        return t;
+    }
 
-        Reveal(View name, View icon) {
+    // The name under a card. It is on the page or on the glass, not on the card, so it stays ink with the focus.
+    TextView tileName(TicketTile t, String label, boolean onDock) {
+        TextView name = new TextView(ctx);
+        style(name, 25, ui.body);
+        name.setSingleLine();
+        name.setEllipsize(TextUtils.TruncateAt.END);
+        name.setText(label);
+        name.setGravity(Gravity.CENTER);
+        t.ink(name, Glass.SECONDARY, Glass.LABEL);
+        return name;
+    }
+
+    // The app's own icon: in colour and whole, or grey and cropped to a rounded square.
+    void appIcon(ImageView icon, String p, int radius) {
+        try { icon.setImageDrawable(pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException ignored) {}
+        if (colorIcons()) {
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            return;
+        }
+        icon.setColorFilter(grey());
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        rounded(icon, radius);
+    }
+
+    // "Labels: Only when selected": the name fades in with the focus.
+    static final class Reveal {
+        final View name;
+
+        Reveal(View name) {
             this.name = name;
-            this.icon = icon;
-            this.shift = px(25); // half the room the name takes: the icon is moved down by this to sit in the middle
             set(false, false);
         }
 
         void set(boolean selected, boolean animate) {
-            float a = selected ? 1f : 0f, y = selected ? 0f : shift, k = selected ? 1f : HIDDEN_LABEL_SCALE;
-            if (!animate) {
-                name.setAlpha(a);
-                icon.setTranslationY(y);
-                icon.setScaleX(k);
-                icon.setScaleY(k);
-                return;
-            }
-            name.animate().alpha(a).setDuration(selected ? 220 : 120).setStartDelay(selected ? 60 : 0).start();
-            icon.animate().translationY(y).scaleX(k).scaleY(k).setDuration(220).setInterpolator(ease).start();
+            name.animate().cancel();
+            if (animate) name.animate().alpha(selected ? 1f : 0f).setDuration(selected ? 220 : 120).start();
+            else name.setAlpha(selected ? 1f : 0f);
         }
     }
 
@@ -904,16 +1030,6 @@ public class HomeScreen extends FrameLayout {
         ColorMatrix m = new ColorMatrix();
         m.setSaturation(0);
         return new ColorMatrixColorFilter(m);
-    }
-
-    View textTile(String text, int w, int h) {
-        FrameLayout t = focusTile(32, 1.04f);
-        TextView label = new TextView(ctx);
-        style(label, 32, medium);
-        label.setText(text);
-        label.setGravity(Gravity.CENTER);
-        t.addView(label, new FrameLayout.LayoutParams(-1, -1));
-        return t;
     }
 
     // A thin plus, centred in its tile: the way to add apps to an open folder.
@@ -925,7 +1041,7 @@ public class HomeScreen extends FrameLayout {
             stroke.setStyle(Paint.Style.STROKE);
             stroke.setStrokeWidth(Math.max(2, px(4)));
             stroke.setStrokeCap(Paint.Cap.ROUND);
-            stroke.setColor(0xFFFFFFFF);
+            stroke.setColor(Glass.LABEL);
         }
 
         @Override
@@ -934,21 +1050,43 @@ public class HomeScreen extends FrameLayout {
             c.drawLine(cx - r, cy, cx + r, cy, stroke);
             c.drawLine(cx, cy - r, cx, cy + r, stroke);
         }
+
     }
 
-    View plusTile() {
-        FrameLayout t = focusTile(32, 1.04f);
-        t.addView(new PlusView(ctx), new FrameLayout.LayoutParams(px(56), px(56), Gravity.CENTER));
+    View plusTile(int style) {
+        TicketTile t = focusTile(style, 1.07f);
+        PlusView plus = new PlusView(ctx);
+        t.under = style == DOCK_TILE ? dockUnder() : "off".equals(prefs.getString("drawer_labels", "on")) ? 0 : GRID_NAME; // level with the cards beside it
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(px(56), px(56), Gravity.CENTER);
+        lp.bottomMargin = px(t.under / 2f); // the centre of the card, not of card and name
+        t.addView(plus, lp);
         return t;
     }
 
+    interface Glow { void at(float f); }
+
+    // The styles of focusTile (see Glass.platter).
+    static final int CARD = 20, LINE = 22, ROW = 24, BUTTON = 28, CHOICE = 30, DOCK_TILE = 32, TOP = 38;
+    static final float DOCK_LIFT = 1.08f; // how much an app on the dock grows with the focus
+
     // Lift without changing the layout bounds used by the scroll containers.
     final class TicketTile extends FrameLayout {
-        TextView appName;
-        ImageView mark;
-        boolean lightSurface;
+        ImageView mark;  // a one colour logo
+        String hint;     // what a button at the top does, shown under it with the focus
         float glow;
         ValueAnimator glowAnim;
+        int glass;       // the Glass surface it is
+        int under;       // room under a card that is not part of it
+        Glow onGlow;     // anything else that changes with the focus
+        final List<TextView> texts = new ArrayList<>();
+        final List<int[]> inks = new ArrayList<>();
+
+        // A text that changes colour as the tile under it turns white.
+        void ink(TextView t, int rest, int focused) {
+            texts.add(t);
+            inks.add(new int[] {rest, focused});
+            t.setTextColor(rest);
+        }
 
         TicketTile() {
             super(HomeScreen.this.ctx);
@@ -958,7 +1096,7 @@ public class HomeScreen extends FrameLayout {
         @Override protected void onDraw(Canvas c) {
             c.save();
             c.scale(s, s);
-            Chrome.tileFace(c, ui, getWidth() / s, getHeight() / s, glow, appName != null);
+            Glass.platter(c, ui, getWidth() / s, getHeight() / s - under, glow, glass);
             c.restore();
         }
 
@@ -977,16 +1115,15 @@ public class HomeScreen extends FrameLayout {
         }
 
         private void applyGlow() {
-            if (appName != null) appName.setTextColor(lightSurface ? Chrome.INK : Ui.mix(Chrome.CREAM, Chrome.INK, glow));
-            if (mark != null) {
-                if (lightSurface || glow > .5f) mark.setColorFilter(Chrome.PURPLE3);
-                else mark.clearColorFilter();
-            }
+            for (int i = 0; i < texts.size(); i++) texts.get(i).setTextColor(Ui.mix(inks.get(i)[0], inks.get(i)[1], glow));
+            if (onGlow != null) onGlow.at(glow);
+            if (mark != null) mark.setColorFilter(Chrome.PURPLE3);
         }
     }
 
     TicketTile focusTile(int style, final float lift) {
         TicketTile t = new TicketTile();
+        t.glass = style == CARD ? Glass.CARD : style == LINE ? Glass.LINE : style == DOCK_TILE ? Glass.DOCK : style == CHOICE ? Glass.CHOICE : style == TOP ? Glass.ROUND : Glass.ROW;
         t.setFocusable(true);
         t.setFocusableInTouchMode(true);
         t.setClickable(true);
@@ -995,63 +1132,73 @@ public class HomeScreen extends FrameLayout {
             Object nm = t.getTag();
             if (nm instanceof Reveal) ((Reveal) nm).set(has, !(snap || !isShown()));
             t.highlight(has, !(snap || !isShown()));
+            if (t.hint != null) showTopName(t, has);
             float scale = has ? lift : 1;
-            float y = has && style == 32 ? -px(6) : 0;
             if (snap || !isShown()) {
                 t.animate().cancel();
                 t.setScaleX(scale);
                 t.setScaleY(scale);
-                t.setTranslationY(y);
             } else {
-                t.animate().translationY(y).scaleX(scale).scaleY(scale)
+                t.animate().scaleX(scale).scaleY(scale)
                         .setDuration(has ? 150 : 100).setInterpolator(ease).start();
             }
         });
         return t;
     }
 
-    View addIcon(String asset, int x, View.OnClickListener click) {
-        ImageView img = new ImageView(ctx);
-        img.setImageBitmap(bitmap("ui/" + asset + ".png"));
-        return addIconView(img, x, click);
-    }
-
-    View addIconView(View content, int x, View.OnClickListener click) {
-        FrameLayout b = focusTile(38, 1.1f);
+    View topButton(int kind, String name, View.OnClickListener click) {
+        TicketTile b = focusTile(TOP, 1.1f);
+        HudIcon icon = new HudIcon(this, kind);
+        b.hint = name;
+        b.onGlow = f -> icon.setColor(Ui.mix(Glass.LABEL, Glass.ON_FOCUS, f));
+        b.setContentDescription(L.t(name));
         b.setId(View.generateViewId());
-        b.addView(content, new FrameLayout.LayoutParams(px(40), px(40), Gravity.CENTER));
+        b.addView(icon, new FrameLayout.LayoutParams(px(44), px(44), Gravity.CENTER));
         b.setOnClickListener(click);
-        base.addView(b, at(x, 60, 76, 76));
+        apps.addView(b, at(1400, 58, 72, 72));
         return b;
     }
+
+    // The name of the button the remote is on, left of them all: the top row is right under them.
+    void showTopName(View button, boolean has) {
+        topName.animate().cancel();
+        if (!has) { topName.animate().alpha(0).setDuration(100).start(); return; }
+        topName.setText(L.t(((TicketTile) button).hint));
+        topName.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
+        topName.setTranslationX(((FrameLayout.LayoutParams) topBar.getLayoutParams()).leftMargin - px(24) - topName.getMeasuredWidth());
+        topName.animate().alpha(1).setDuration(160).start();
+    }
+
+    View[] topButtons() { return new View[] {moonBtn, moviesBtn, gamesBtn, partyBtn, vpnBtn, imageBtn, settingsBtn}; }
 
     // Movies and VPN are for people with a home server. Off by default (Settings > Server features).
     boolean serverOn(String key) { return "on".equals(prefs.getString(key, "off")); }
 
     void applyServerFeatures() {
-        if (moviesBtn == null || vpnBtn == null) return;
+        if (settingsBtn == null) return;
         moviesBtn.setVisibility(serverOn("srv_movies") ? View.VISIBLE : View.GONE);
         vpnBtn.setVisibility(serverOn("srv_vpn") ? View.VISIBLE : View.GONE);
         if (downloads != null) downloads.invalidate();
         fixTopFocus();
     }
 
-    // Packs the round buttons against the right, so a hidden one leaves no gap. The moon keeps the slot left of the rest.
+    // Packs the round buttons against the right, and makes the glass under them as wide as they need.
     void layoutTop() {
-        int x = 1920 - 140 - 76 * 4 - 24 * 3;
-        for (View v : new View[] {vpnBtn, partyBtn, gamesBtn, moviesBtn, moonBtn}) {
-            if (v == null) continue;
-            ((FrameLayout.LayoutParams) v.getLayoutParams()).leftMargin = px(x);
-            v.requestLayout();
-            if (v.getVisibility() == View.VISIBLE || v == moonBtn) x -= 100;
+        View[] all = topButtons();
+        int x = 1824 - 8 - 72;
+        for (int i = all.length - 1; i >= 0; i--) {
+            ((FrameLayout.LayoutParams) all[i].getLayoutParams()).leftMargin = px(x);
+            all[i].requestLayout();
+            if (all[i].getVisibility() == View.VISIBLE) x -= 80;
         }
+        topBar.setLayoutParams(at(x + 72, 50, 1824 - x - 72, 88));
     }
 
     // Left of the first button and right of the last one (the night mode button comes and goes) stay in the row.
     void fixTopFocus() {
         layoutTop();
         View first = null, last = null;
-        for (View v : new View[] {moonBtn, moviesBtn, gamesBtn, partyBtn, vpnBtn, imageBtn, gridBtn, settingsBtn}) {
+        for (View v : topButtons()) {
             v.setNextFocusLeftId(View.NO_ID);
             v.setNextFocusRightId(View.NO_ID);
             if (v.getVisibility() == View.VISIBLE) {
@@ -1078,19 +1225,19 @@ public class HomeScreen extends FrameLayout {
         final List<Runnable> actions = new ArrayList<>();
         final int i = dock.indexOf(p);
         if (where == DOCK) {
-            items.add(L.t("Remove from Home"));
+            items.add(L.t("Remove from top row"));
             actions.add(() -> removeFromDock(i));
         } else if (where == FOLDER) {
             items.add(L.t("Take out of folder"));
             actions.add(() -> folders.takeOut(p, folder));
         } else {
-            items.add(L.t(i >= 0 ? "Remove from Home" : "Add to Home"));
+            items.add(L.t(i >= 0 ? "Remove from top row" : "Add to top row"));
             actions.add(() -> {
                 if (i >= 0) {
                     dock.remove(p);
                     saveDock();
                     buildDock();
-                    showCaption(L.t("Removed from Home"));
+                    showCaption(L.t("Removed from top row"));
                     return;
                 }
                 folders.addToDockAndMove(p);
@@ -1248,19 +1395,19 @@ public class HomeScreen extends FrameLayout {
         FrameLayout layer = new FrameLayout(ctx);
         LinearLayout box = new LinearLayout(ctx);
         box.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Chrome.PURPLE3);
-        bg.setStroke(px(2), Chrome.GOLD);
-        box.setBackground(bg);
-        box.setPadding(px(10), px(10), px(10), px(10));
+        box.setBackground(Glass.panel(px(30), px(1.5f)));
+        box.setElevation(px(24));
+        box.setPadding(px(12), px(12), px(12), px(12));
+        box.setMinimumWidth(px(380));
         View first = null;
         for (int i = 0; i < items.length; i++) {
             final int which = i;
-            FrameLayout row = focusTile(22, 1f);
+            TicketTile row = focusTile(LINE, 1f);
             TextView t = new TextView(ctx);
-            style(t, 28, medium);
+            style(t, 29, ui.body);
+            row.ink(t, Glass.LABEL, Glass.ON_FOCUS);
             t.setText(items[i]);
-            t.setPadding(px(28), px(18), px(48), px(18));
+            t.setPadding(px(24), px(18), px(48), px(18));
             row.addView(t, new FrameLayout.LayoutParams(-2, -2));
             row.setOnClickListener(v -> { closeLayer(); pick.pick(which); });
             box.addView(row, new LinearLayout.LayoutParams(-1, -2));
@@ -1277,10 +1424,6 @@ public class HomeScreen extends FrameLayout {
         openLayer(layer, anchor, first);
     }
 
-    void openDrawer(View anchor) {
-        showGrid(L.t("All apps"), L.t("Hold OK or press Menu to add an app to Home"), installed(), DRAWER, null, anchor);
-    }
-
     View gridTile(GridLayout grid, String p, String label, int where, String folder) {
         View t = tile(p, label, 270, 196, where, folder);
         GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
@@ -1291,56 +1434,32 @@ public class HomeScreen extends FrameLayout {
         return t;
     }
 
-    // A line of small text across the whole grid, to name a group of apps.
-    void gridHeader(GridLayout grid, String text) {
-        TextView h = new TextView(ctx);
-        style(h, 24, medium);
-        h.setTextColor(Chrome.GOLD2);
-        h.setText(text);
-        h.setPadding(px(10), px(14), 0, px(4));
-        GridLayout.LayoutParams lp = new GridLayout.LayoutParams(GridLayout.spec(GridLayout.UNDEFINED), GridLayout.spec(GridLayout.UNDEFINED, 6));
-        lp.width = px(1650);
-        grid.addView(h, lp);
-    }
-
-    // A full screen grid of apps: the app drawer, or the inside of a folder.
+    // A full screen grid of apps: the inside of a folder, or a page to choose from.
     void showGrid(String titleText, String hintText, Map<String, String> apps, int where, String folder, View anchor) {
         FrameLayout layer = new FrameLayout(ctx);
-        layer.addView(new GlassView(this, 0, 0xA6000000), new FrameLayout.LayoutParams(-1, -1));
+        GlassView page = new GlassView(this, 0, 0);
+        page.gold = true;
+        layer.addView(page, new FrameLayout.LayoutParams(-1, -1));
         TextView title = pageTitle(layer, where == PICK ? "OK  SELECT      BACK  RETURN"
                 : "OK  OPEN      MENU  OPTIONS      BACK  RETURN");
         title.setText(titleText);
         TextView hint = new TextView(ctx);
-        style(hint, 24, medium);
-        hint.setTextColor(Chrome.GOLD2);
+        style(hint, 26, ui.body);
+        hint.setTextColor(Glass.SECONDARY);
         hint.setText(hintText);
-        layer.addView(hint, at(120, 190, -2, -2));
+        layer.addView(hint, at(132, 152, -2, -2));
 
-        ScrollView sv = new ScrollView(ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        sv.setClipToPadding(false);
-        sv.setPadding(px(120), px(20), px(120), px(24));
+        MenuScroll sv = new MenuScroll(this, 120, 20);
         GridLayout grid = new GridLayout(ctx);
         grid.setClipChildren(false);
         grid.setColumnCount(6);
         View first = null;
-        List<String> recent = new ArrayList<>();
-        if (where == DRAWER && "on".equals(prefs.getString("recent", "on"))) {
-            for (String r : prefs.getString("recent_apps", "").split(",")) if (apps.containsKey(r) && recent.size() < 6) recent.add(r);
-        }
-        if (!recent.isEmpty()) gridHeader(grid, L.t("Recently used"));
-        for (String r : recent) {
-            View t = gridTile(grid, r, apps.get(r), where, folder);
-            if (first == null) first = t;
-        }
-        if (!recent.isEmpty()) gridHeader(grid, L.t("All apps"));
         for (Map.Entry<String, String> a : apps.entrySet()) {
             View t = gridTile(grid, a.getKey(), a.getValue(), where, folder);
             if (first == null) first = t;
         }
         if (where == FOLDER) { // the way to put more apps in
-            View add = plusTile();
+            View add = plusTile(CARD);
             add.setOnClickListener(v -> folders.openPicker(folder, v));
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
             lp.width = px(270);
@@ -1351,7 +1470,7 @@ public class HomeScreen extends FrameLayout {
         }
         sv.addView(grid);
         FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -1);
-        slp.topMargin = px(226);
+        slp.topMargin = px(200);
         slp.bottomMargin = px(132);
         layer.addView(sv, slp);
         openLayer(layer, anchor, first);
@@ -1381,13 +1500,18 @@ public class HomeScreen extends FrameLayout {
         top().setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
         View back = (View) layer.getTag();
         if (back != null && back.isAttachedToWindow()) back.requestFocus();
-        else if (layers.isEmpty() && dockRow.getChildCount() > 0) dockRow.getChildAt(0).requestFocus();
+        else if (layers.isEmpty()) focusHome();
         if (layers.isEmpty()) { // the settings are closed: the update rows start again from the version
             settings.pageRedraws.clear();
             settings.checkStatus = settings.installStatus = null;
         }
         if (layers.isEmpty() && appsChanged) buildDock();
         if (layers.isEmpty() && (ctx instanceof HomeService || ctx instanceof HomeWatcher)) HomeService.menusClosed();
+    }
+
+    // A new wallpaper shows through the menu pages that are open.
+    void refreshPages() {
+        for (ViewGroup layer : layers) if (layer.getChildAt(0) instanceof GlassView) layer.getChildAt(0).invalidate();
     }
 
     ViewGroup top() {
@@ -1425,14 +1549,14 @@ public class HomeScreen extends FrameLayout {
             @Override protected void onDraw(Canvas c) {
                 c.save();
                 Ui.fit(c, getWidth(), getHeight());
-                String label = TextUtils.ellipsize(getText(), getPaint(), px(1220),
+                String label = TextUtils.ellipsize(getText(), getPaint(), px(1480),
                         TextUtils.TruncateAt.END).toString();
-                Chrome.header(c, ui, label, null);
-                Chrome.hints(c, ui, hints, 990);
+                Glass.title(c, ui, label);
+                Glass.hints(c, ui, hints, 960, 1004);
                 c.restore();
             }
         };
-        style(title, 34, Chrome.SLAB);
+        style(title, 60, ui.bold);
         layer.addView(title, new FrameLayout.LayoutParams(-1, -1));
         return title;
     }
@@ -1440,7 +1564,7 @@ public class HomeScreen extends FrameLayout {
     void style(TextView t, float size, Typeface face) {
         t.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(size));
         t.setTypeface(face);
-        t.setTextColor(0xFFFFFFFF);
+        t.setTextColor(Glass.LABEL);
         t.setIncludeFontPadding(false);
     }
 

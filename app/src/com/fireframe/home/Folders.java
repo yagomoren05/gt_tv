@@ -1,7 +1,6 @@
 package com.fireframe.home;
 
 import android.content.pm.PackageManager;
-import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -9,7 +8,6 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.GridLayout;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.ArrayList;
@@ -25,24 +23,19 @@ final class Folders {
 
     Folders(HomeScreen s) { this.s = s; }
 
-    // A folder on the dock: a rounded square with the first four apps in it, and the folder's name.
+    // A folder on the dock: a card with the first four apps in it, and the folder's name.
     View folderTile(final String token, int w, int h) {
-        FrameLayout t = s.focusTile(32, 1.04f);
-        LinearLayout col = new LinearLayout(s.ctx);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setGravity(Gravity.CENTER);
-        FrameLayout box = new FrameLayout(s.ctx);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x33FFFFFF);
-        bg.setCornerRadius(s.px(20));
-        box.setBackground(bg);
+        HomeScreen.TicketTile t = s.focusTile(HomeScreen.DOCK_TILE, HomeScreen.DOCK_LIFT);
+        t.under = s.dockUnder();
+        int face = h - t.under;
+        FrameLayout inside = new FrameLayout(s.ctx); // one view, like the apps beside it
         // The first four apps, as small as the grid needs: a lone app gets the whole box.
         List<String> shownApps = new ArrayList<>();
         for (String p : folderMembers(token)) {
             if (shownApps.size() == 4) break;
             if (s.isInstalled(p)) shownApps.add(p);
         }
-        int mini = shownApps.size() <= 1 ? 52 : 30;
+        int mini = shownApps.size() <= 1 ? face - 66 : (face - 62) / 2;
         GridLayout minis = new GridLayout(s.ctx);
         minis.setColumnCount(shownApps.size() <= 1 ? 1 : 2);
         for (String p : shownApps) {
@@ -51,6 +44,7 @@ final class Folders {
             if (logo != null) {
                 icon.setImageBitmap(s.logo(logo));
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                icon.setColorFilter(Chrome.PURPLE3); // like the other marks on the dock
             } else {
                 try { icon.setImageDrawable(s.pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException e) { continue; }
                 if (s.colorIcons()) {
@@ -62,31 +56,22 @@ final class Folders {
                 }
             }
             GridLayout.LayoutParams lp = new GridLayout.LayoutParams();
-            lp.width = s.px(mini);
+            lp.width = s.px(shownApps.size() <= 1 ? w - 84 : mini * 1.5f); // logos are wider than high
             lp.height = s.px(mini);
-            lp.setMargins(s.px(4), s.px(4), s.px(4), s.px(4));
+            lp.setMargins(s.px(7), s.px(7), s.px(7), s.px(7));
             minis.addView(icon, lp);
         }
-        box.addView(minis, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        col.addView(box, new LinearLayout.LayoutParams(s.px(82), s.px(82)));
-        TextView name = new TextView(s.ctx);
-        s.style(name, 32, s.medium);
-        name.setSingleLine();
-        name.setEllipsize(TextUtils.TruncateAt.END);
-        name.setText(folderName(token));
-        name.setGravity(Gravity.CENTER);
-        name.setMaxWidth(s.px(w - 36));
-        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = s.px(22);
-        col.addView(name, nlp);
-        t.addView(col, new FrameLayout.LayoutParams(-1, -1));
-        if (s.look.labelsOnFocus()) {
-            t.setTag(s.new Reveal(name, box));
-        } else if (s.look.labelsNever()) {
-            name.setVisibility(View.GONE);
-            box.setScaleX(HomeScreen.HIDDEN_LABEL_SCALE);
-            box.setScaleY(HomeScreen.HIDDEN_LABEL_SCALE);
+        FrameLayout card = new FrameLayout(s.ctx);
+        card.addView(minis, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+        inside.addView(card, new FrameLayout.LayoutParams(-1, s.px(face)));
+        if (t.under > 0) {
+            TextView name = s.tileName(t, folderName(token), true);
+            FrameLayout.LayoutParams nlp = new FrameLayout.LayoutParams(-1, -2, Gravity.TOP);
+            nlp.topMargin = s.px(face + 12);
+            inside.addView(name, nlp);
+            if (s.look.labelsOnFocus()) t.setTag(new HomeScreen.Reveal(name));
         }
+        t.addView(inside, new FrameLayout.LayoutParams(-1, -1));
         t.setOnClickListener(v -> openFolder(token, v));
         t.setOnLongClickListener(v -> { s.move.startMove(v); return true; });
         t.setOnKeyListener((v, k, e) -> {
@@ -155,7 +140,7 @@ final class Folders {
     void openDockPicker(View anchor) {
         Map<String, String> all = s.installed(), others = new LinkedHashMap<>();
         for (Map.Entry<String, String> a : all.entrySet()) if (!s.dock.contains(a.getKey())) others.put(a.getKey(), a.getValue());
-        s.showGrid(L.t("Add apps"), L.t("Press OK on an app to add it to Home"), others, HomeScreen.PICK, null, anchor);
+        s.showGrid(L.t("Add apps"), L.t("Press OK on an app to add it to the top row"), others, HomeScreen.PICK, null, anchor);
     }
 
     // Puts an app on the dock and picks its tile up, so it can be put where it belongs straight away.
