@@ -94,6 +94,7 @@ final class Welcome {
         layer = new FrameLayout(s.ctx);
         layer.addView(new GlassView(s, 0, 0xE6000000), new FrameLayout.LayoutParams(-1, -1));
         content = new FrameLayout(s.ctx);
+        content.setClipChildren(false);
         layer.addView(content, new FrameLayout.LayoutParams(-1, -1));
         s.openLayer(layer, null, null);
         index = 0;
@@ -104,14 +105,14 @@ final class Welcome {
         content.removeAllViews();
         final Step st = STEPS[index];
         TextView title = new TextView(s.ctx), count = new TextView(s.ctx), text = new TextView(s.ctx), hint = new TextView(s.ctx);
-        s.style(title, 56, s.semibold);
-        s.style(count, 26, s.medium);
-        s.style(text, 32, s.medium);
-        s.style(hint, 24, s.medium);
-        count.setAlpha(0.6f);
+        s.style(title, 60, s.ui.bold);
+        s.style(count, 26, s.ui.body);
+        s.style(text, 32, s.ui.body);
+        s.style(hint, 26, s.ui.body);
+        count.setAlpha(0.75f);
         text.setAlpha(0.85f);
         text.setLineSpacing(0, 1.2f);
-        hint.setAlpha(0.55f);
+        hint.setAlpha(0.75f);
         title.setText(L.t(st.title));
         count.setText((index + 1) + " / " + STEPS.length);
         String body = L.t(st.text);
@@ -126,17 +127,20 @@ final class Welcome {
         row.setOrientation(LinearLayout.HORIZONTAL);
         String current = st.key == null ? st.values[0] : s.prefs.getString(st.key, defaultOf(st.key));
         if ("weather".equals(st.key) && "on".equals(current)) current = "next"; // already set up: OK keeps it
+        row.setClipChildren(false);
+        int n = st.values.length, wide = Math.min(360, (1640 - 24 * (n - 1)) / n); // five choices still fit on the screen
         View focus = null;
         for (int i = 0; i < st.values.length; i++) {
             final String value = st.values[i];
-            FrameLayout tile = s.focusTile(28, 1.04f);
+            HomeScreen.TicketTile tile = s.focusTile(HomeScreen.BUTTON, 1.05f);
             TextView label = new TextView(s.ctx);
-            s.style(label, 30, s.medium);
+            s.style(label, 29, s.ui.body);
+            tile.ink(label, Glass.LABEL, Glass.ON_FOCUS);
             label.setText(L.t(st.labels[i]));
             label.setGravity(Gravity.CENTER);
             tile.addView(label, new FrameLayout.LayoutParams(-1, -1));
             tile.setOnClickListener(v -> choose(st, value, v));
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(360), s.px(100));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(wide), s.px(92));
             lp.rightMargin = s.px(24);
             row.addView(tile, lp);
             if (focus == null || value.equals(current)) focus = tile;

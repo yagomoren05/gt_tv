@@ -23,6 +23,13 @@ final class HudIcon extends View {
         }
     }
 
+    void setColor(int color) {
+        if (line.getColor() == color) return;
+        line.setColor(color);
+        if (bmp != null) line.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
+        invalidate();
+    }
+
     HudIcon(HomeScreen s, int kind) {
         this(s, kind, 0xFFFFFFFF);
     }

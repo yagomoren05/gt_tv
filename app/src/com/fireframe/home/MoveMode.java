@@ -54,7 +54,7 @@ final class MoveMode {
             stroke.setStrokeWidth(Math.max(2, s.px(3)));
             stroke.setStrokeCap(Paint.Cap.ROUND);
             stroke.setStrokeJoin(Paint.Join.ROUND);
-            stroke.setColor(0xFFFFFFFF);
+            stroke.setColor(Chrome.PURPLE); // on the light tile
         }
 
         @Override
@@ -148,17 +148,16 @@ final class MoveMode {
         }
         movePanel = new LinearLayout(s.ctx);
         movePanel.setOrientation(LinearLayout.VERTICAL);
-        GradientDrawable bg = new GradientDrawable();
-        bg.setColor(s.campus() ? Brand.PANEL : 0xF0202024);
-        if (!s.campus()) bg.setCornerRadius(s.px(30));
-        movePanel.setBackground(bg);
-        movePanel.setPadding(s.px(10), s.px(10), s.px(10), s.px(10));
+        movePanel.setBackground(Glass.panel(s.px(30), s.px(1.5f)));
+        movePanel.setElevation(s.px(24));
+        movePanel.setPadding(s.px(12), s.px(12), s.px(12), s.px(12));
+        movePanel.setMinimumWidth(s.px(380));
         moveRows.clear();
         for (String label : labels) {
             TextView row = new TextView(s.ctx);
-            s.style(row, 28, s.medium);
+            s.style(row, 29, s.ui.body);
             row.setText(label);
-            row.setPadding(s.px(28), s.px(18), s.px(48), s.px(18));
+            row.setPadding(s.px(24), s.px(18), s.px(48), s.px(18));
             movePanel.addView(row, new LinearLayout.LayoutParams(-1, -2));
             moveRows.add(row);
         }
@@ -194,10 +193,10 @@ final class MoveMode {
             GradientDrawable pill = null;
             if (i == menuIndex) {
                 pill = new GradientDrawable();
-                pill.setColor(s.campus() ? Brand.SELECTED : 0x33FFFFFF);
-                if (s.campus()) pill.setStroke(s.px(4), Brand.GOLD);
-                else pill.setCornerRadius(s.px(22));
+                pill.setColor(0xfff6f8fa);
+                pill.setCornerRadius(s.px(18));
             }
+            moveRows.get(i).setTextColor(i == menuIndex ? Glass.ON_FOCUS : Glass.LABEL);
             moveRows.get(i).setBackground(pill);
         }
     }

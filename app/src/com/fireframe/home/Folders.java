@@ -51,6 +51,7 @@ final class Folders {
             if (logo != null) {
                 icon.setImageBitmap(s.logo(logo));
                 icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+                icon.setColorFilter(Chrome.PURPLE3); // like the other marks on the dock
             } else {
                 try { icon.setImageDrawable(s.pm.getApplicationIcon(p)); } catch (PackageManager.NameNotFoundException e) { continue; }
                 if (s.colorIcons()) {
@@ -68,16 +69,17 @@ final class Folders {
             minis.addView(icon, lp);
         }
         box.addView(minis, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        col.addView(box, new LinearLayout.LayoutParams(s.px(82), s.px(82)));
+        col.addView(box, new LinearLayout.LayoutParams(s.px(80), s.px(80)));
         TextView name = new TextView(s.ctx);
-        s.style(name, 32, s.medium);
+        s.style(name, 29, Chrome.COND_M); // the same as the apps beside it
+        name.setTextColor(Chrome.INK);
         name.setSingleLine();
         name.setEllipsize(TextUtils.TruncateAt.END);
         name.setText(folderName(token));
         name.setGravity(Gravity.CENTER);
         name.setMaxWidth(s.px(w - 36));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(-2, -2);
-        nlp.topMargin = s.px(22);
+        nlp.topMargin = s.px(8);
         col.addView(name, nlp);
         t.addView(col, new FrameLayout.LayoutParams(-1, -1));
         if (s.look.labelsOnFocus()) {

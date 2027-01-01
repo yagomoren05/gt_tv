@@ -171,11 +171,13 @@ final class Wallpapers {
         new Thread(() -> {
             Bitmap b = decode(imageKey);
             if (b == null) b = decode(WALLPAPERS[0][0]);
-            final Bitmap photo = b;
+            final Bitmap photo = b, soft = Glass.blur(b);
             s.post(() -> {
                 if (!key.equals(shownWallpaper)) return;
                 cachedKey = imageKey;
                 cachedPhoto = photo;
+                Glass.backdrop = soft;
+                s.refreshPages();
                 setPhoto(photo);
                 s.root.invalidate();
             });

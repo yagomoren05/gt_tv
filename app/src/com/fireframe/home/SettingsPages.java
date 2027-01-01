@@ -10,7 +10,6 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -183,24 +182,42 @@ final class SettingsPages {
         try { return s.pm.getPackageInfo(s.ctx.getPackageName(), 0).versionName; } catch (Exception e) { return ""; }
     }
 
+    private static int pageIcon(Setting[] rows) {
+        return rows == NIGHT_SETTINGS ? QuickMenu.HUD_SLEEP : rows == DOCK_SETTINGS ? QuickMenu.HUD_APPS : QuickMenu.HUD_SETTINGS;
+    }
+
     // One page of settings: a list of rows. Some rows open a page of their own.
     void openSettingsPage(String titleText, final Setting[] rows, View anchor, boolean top) {
         FrameLayout layer = new FrameLayout(s.ctx);
         layer.addView(new GlassView(s, 0, 0xA6000000), new FrameLayout.LayoutParams(-1, -1));
-        final TextView title = s.pageTitle(layer, "OK  SELECT      BACK  RETURN");
+        // What the page is about on the left, its rows on the right.
+        final String under = top ? "FireFrame " + currentVersion() : null;
+        final TextView title = new TextView(s.ctx) {
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                c.save();
+                Ui.fit(c, getWidth(), getHeight());
+                Glass.side(c, s.ui, getText().toString(), under != null ? under : L.t("Settings"));
+                Glass.hints(c, s.ui, "OK  SELECT      BACK  RETURN", 440, 1004, false);
+                c.restore();
+            }
+        };
+        layer.addView(title, new FrameLayout.LayoutParams(-1, -1));
+        layer.addView(new HudIcon(s, pageIcon(rows), Glass.ACCENT), s.at(380, 360, 120, 120));
 
         final List<Runnable> redraw = new ArrayList<>();
         final String titleKey = titleText;
         redraw.add(() -> title.setText(top ? L.t("Settings") : L.t(titleKey)));
         LinearLayout list = new LinearLayout(s.ctx);
         list.setOrientation(LinearLayout.VERTICAL);
+        list.setClipChildren(false);
         View first = null;
         for (final Setting st : rows) {
-            FrameLayout row = s.focusTile(24, 1f);
+            HomeScreen.TicketTile row = s.focusTile(HomeScreen.ROW, 1.025f);
             final TextView label = new TextView(s.ctx), value = new TextView(s.ctx);
-            s.style(label, 30, s.medium);
-            s.style(value, 32, Chrome.COND_M);
-            value.setTextColor(Chrome.GOLD2);
+            s.style(label, 30, s.ui.body);
+            s.style(value, 28, s.ui.body);
+            row.ink(label, Glass.LABEL, Glass.ON_FOCUS);
+            row.ink(value, Glass.ACCENT, Glass.ON_FOCUS_2);
             label.setPadding(s.px(32), 0, 0, 0);
             value.setPadding(0, 0, s.px(32), 0);
             row.addView(label, new FrameLayout.LayoutParams(-2, -2, Gravity.LEFT | Gravity.CENTER_VERTICAL));
@@ -243,8 +260,8 @@ final class SettingsPages {
                     for (Runnable r : pageRedraws) r.run();
                 }
             });
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(1640), s.px(84));
-            lp.bottomMargin = s.px(8);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s.px(960), s.px(84));
+            lp.bottomMargin = s.px(12);
             list.addView(row, lp);
             if (first == null) first = row;
         }
@@ -253,16 +270,9 @@ final class SettingsPages {
         all.run();
         settingsRefresh = () -> { for (Runnable r : pageRedraws) r.run(); };
 
-        ScrollView sv = new ScrollView(s.ctx);
-        sv.setVerticalScrollBarEnabled(false);
-        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        sv.setClipToPadding(false);
-        sv.setPadding(s.px(140), s.px(20), s.px(140), s.px(80));
+        MenuScroll sv = new MenuScroll(s, 40, 24);
         sv.addView(list);
-        FrameLayout.LayoutParams slp = new FrameLayout.LayoutParams(-1, -1);
-        slp.topMargin = s.px(188);
-        slp.bottomMargin = s.px(132);
-        layer.addView(sv, slp);
+        layer.addView(sv, s.at(820, 54, 1040, 972));
         s.openLayer(layer, anchor, first);
     }
 
@@ -320,24 +330,25 @@ final class SettingsPages {
         title.setText(titleText);
 
         final EditText input = new EditText(s.ctx);
-        s.style(input, 40, s.medium);
+        s.style(input, 38, s.ui.body);
         input.setSingleLine(true);
         input.setHint(L.t("Type a name and press OK"));
-        input.setHintTextColor(0x80FFFFFF);
+        input.setHintTextColor(0xA6FFFFFF);
         input.setText(initial);
         input.setSelection(input.length());
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setPadding(s.px(28), s.px(18), s.px(28), s.px(18));
         GradientDrawable box = new GradientDrawable();
-        box.setColor(Chrome.PURPLE3);
-        box.setStroke(s.px(3), Chrome.GOLD);
+        box.setColor(0x24FFFFFF);
+        box.setCornerRadius(s.px(28));
+        box.setStroke(s.px(3), 0xFFF6F8FA); // it has the focus for as long as the page is open
         input.setBackground(box);
-        layer.addView(input, s.at(140, 190, 1100, 100));
+        layer.addView(input, s.at(130, 200, 1100, 96));
 
         final TextView status = new TextView(s.ctx);
-        s.style(status, 26, s.medium);
-        status.setAlpha(0.75f);
-        layer.addView(status, s.at(144, 312, -2, -2));
+        s.style(status, 26, s.ui.body);
+        status.setTextColor(Glass.SECONDARY);
+        layer.addView(status, s.at(134, 318, -2, -2));
 
         final Runnable close = () -> {
             if (!s.layers.isEmpty() && s.layers.get(s.layers.size() - 1) == layer) {

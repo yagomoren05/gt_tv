@@ -17,6 +17,19 @@ Fresh installs start on North Avenue with the date enabled. Existing wallpaper c
 
 Checked on emulator-5554 with sh dev.sh and D-pad input. The plain Java tests passed. No physical Fire TV, memory profiling, official PNG substitution, folder changes, service takeover, update installation or crash recovery tests were performed.
 
+## Menus (Glass.java)
+
+Settings, All apps, folders, the pickers, the setup guide, the small menus, Move and the quick menu follow Apple's look. The ticket style in `Chrome` stays for the games.
+
+- **Page**: the wallpaper blurred and tinted navy. Android 11 cannot blur a view, so `Glass.blur` shrinks the photo to 96 by 54, blurs it once per wallpaper and stretches it back.
+- **Focus**: one white platter, a soft shadow, a small lift and navy text. Nothing else on the page is solid white.
+- **Text**: Inter. White for what you can press, 77% white for the rest, GT gold for current values and group names.
+- **Settings**: what the page is about on the left, its rows on the right.
+- **Scrolling** (`MenuScroll`): the focused row stays 96 px from the edges, so the next one always shows.
+- **Move** is the light version of the page, because the dock's icons are navy.
+
+`HomeScreen.focusTile` takes CARD, ROW, BUTTON or LINE for these surfaces. 32 and 38 are still the dock and the round buttons of the home screen.
+
 # Game Night, Party Mode and the idle screen
 
 Two buttons at the top of the home screen (a die and equalizer bars) open Game Night and Party Mode. Both are also in the app list. They run as separate tasks, so Home never covers them.
