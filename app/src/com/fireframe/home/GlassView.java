@@ -3,7 +3,7 @@ package com.fireframe.home;
 import android.graphics.Canvas;
 import android.widget.FrameLayout;
 
-// Keep the existing container and tint preference for both launcher hosts.
+// With a radius, the glass bar of the dock. Without one, the full page behind a menu (see Glass).
 final class GlassView extends FrameLayout {
     final Ui ui;
     final boolean bar;
@@ -46,7 +46,7 @@ final class GlassView extends FrameLayout {
         } else {
             c.save();
             Ui.fit(c, getWidth(), getHeight());
-            Chrome.background(c, ui);
+            Glass.page(c, ui, false);
             c.restore();
         }
     }
