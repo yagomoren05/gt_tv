@@ -14,7 +14,7 @@ import java.util.Random;
 // and under the menus.
 final class BuzzGag extends View {
     static final float HEIGHT = 214;                 // how tall he is, in the 1920 by 1080 canvas
-    private float FEET = 790;                        // where he stands: on the edge of the dock
+    static final float FEET = 1052;                       // where he stands: at the foot of the screen
     static final float SPEED = 170, RAMP = 0.4f;     // pixels a second, seconds to get up to speed or stop
     static final float CARRY = 1.1f;                 // how much the T grows on its way down to him
     static final float STRIDE = 52;                  // one step, in pixels
@@ -89,7 +89,7 @@ final class BuzzGag extends View {
     }
 
     private boolean canRun() {
-        return state == 0 && home.ctx instanceof Activity && home.hasWindowFocus() && home.layers.isEmpty()
+        return state == 0 && home.ctx instanceof Activity && home.hasWindowFocus() && home.layers.isEmpty() && !home.appsOpen
             && home.move.moving == null && home.campus() && getWindowVisibility() == VISIBLE;
     }
 
@@ -136,7 +136,6 @@ final class BuzzGag extends View {
         xs = Brand.LX[Brand.T_AT] + Brand.tW / 2f;
         enterS = trapezoidSeconds(Math.abs(xs - x0), true);
         exitS = trapezoidSeconds(Math.abs(x1 - xs), false);
-        if (home.glass.getHeight() > 0) FEET = home.glass.getTop() / home.s + 3;
         t0 = SystemClock.uptimeMillis();
         state = 1;
         postInvalidateOnAnimation();

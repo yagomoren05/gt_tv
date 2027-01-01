@@ -69,7 +69,7 @@ final class DownloadBar extends View {
     }
 
     private boolean canShow() {
-        return home.ctx instanceof android.app.Activity && home.hasWindowFocus() && home.layers.isEmpty()
+        return home.ctx instanceof android.app.Activity && home.hasWindowFocus() && home.layers.isEmpty() && !home.appsOpen
             && home.move.moving == null && home.campus() && getWindowVisibility() == VISIBLE;
     }
 

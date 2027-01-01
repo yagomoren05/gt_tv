@@ -2,11 +2,12 @@
 
 The home screen and every menu, redrawn from nothing on 2027-01-01. Apple's Liquid Glass in Georgia Tech's white and gold. The games and Party Mode keep their printed look (`Chrome`).
 
-- **Two layers.** The wallpaper, the clock and the name are the content. The dock and the round buttons at the top float on glass. So does the name, because it has to read over any photo.
-- **Gold means focus.** Surfaces are white and text is navy ink. The one thing filled with gold is where the remote is, on every screen (`Glass.platter`).
+- **Two screens.** At rest the home screen shows the wallpaper, the logo, the name, the date, the clock and the greeting, and nothing to choose. Down opens the apps on a page of gold silk: the top row, then every other app by name, with the round buttons top right. Back, or Up from those buttons, goes back to the clock.
+- **Two layers.** Glass is for what floats: the top row and the round buttons over the apps, and the name and the date over the photo, because they have to read on any of them.
+- **Gold means focus.** Surfaces are white and text is navy ink. The one thing filled with gold is where the remote is (`Glass.platter`). On the gold page it is the other way round: clear glass, and solid white where the remote is.
 - **The glass** (`Liquid.java`). Android 11 cannot blur a view, but the wallpaper does not move. Each pane is worked out once from it: out of focus, bent at the rim, the colours parting slightly where it bends most. It is redone when the wallpaper, its size or the setting changes, and costs one bitmap per frame.
 - **Any wallpaper.** If the photo is dark where the clock sits, the text on it turns white and the glass turns smoky. The menus stay white over any photo.
-- **Artwork.** `tools/whitegold.py` draws the silk wallpaper and the glass logo.
+- **Artwork.** `tools/whitegold.py` draws the silk wallpaper, the gold page and the glass logo.
 - **Intro.** `IntroActivity` and `private/intro.mp4` are as they were. The build now says so if the video is missing.
 
 | Use | Color |

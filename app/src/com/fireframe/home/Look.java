@@ -38,13 +38,8 @@ final class Look {
         // White text gets a soft shadow, for the bright spots a dark photo can have.
         for (android.widget.TextView t : new android.widget.TextView[] {s.clock, s.dateLine, s.greeting})
             t.setShadowLayer(Glass.onDark() ? s.px(14) : 0, 0, s.px(2), 0x99000000);
-        s.arrowLeft.setTextColor(Glass.homeInk());
-        s.arrowRight.setTextColor(Glass.homeInk());
-        for (int i = 0; i < s.dockRow.getChildCount(); i++) ((HomeScreen.TicketTile) s.dockRow.getChildAt(i)).tone();
-        for (View v : s.topButtons()) ((HomeScreen.TicketTile) v).tone();
         s.brand.invalidate();
-        s.glass.invalidate();
-        s.topBar.invalidate();
+        s.datePane.invalidate();
         s.namePane.invalidate();
     }
 
@@ -118,6 +113,7 @@ final class Look {
         int i = Arrays.asList("light", "normal", "dark").indexOf(s.prefs.getString("glass", "normal"));
         s.glass.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
         s.topBar.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
+        s.datePane.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
         s.namePane.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
     }
 
@@ -140,5 +136,6 @@ final class Look {
         }
         s.dateLine.setText(sb);
         s.dateLine.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
+        s.datePane.setVisibility(s.dateLine.getVisibility());
     }
 }

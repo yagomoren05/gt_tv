@@ -22,7 +22,7 @@ import java.util.List;
 
 // ---- Moving a tile on the dock ----
 // Hold OK on a dock tile: it lifts and the tiles wiggle. Two pulsing arrows show it can be moved, and a
-// small menu above it is reached with Up and Down. Left and Right move the tile, OK drops it (or picks the
+// small menu under it is reached with Up and Down. Left and Right move the tile, OK drops it (or picks the
 // menu entry), Back puts it back. The Menu key makes a folder with the app it just passed.
 final class MoveMode {
     final HomeScreen s;
@@ -73,7 +73,7 @@ final class MoveMode {
 
     void startMove(View tile) {
         int i = s.dockRow.indexOfChild(tile);
-        if (moving != null || !s.layers.isEmpty() || i < 0 || i >= s.dock.size()) return;
+        if (moving != null || !s.appsOpen || !s.layers.isEmpty() || i < 0 || i >= s.dock.size()) return;
         moving = tile;
         lastPassed = null;
         freshCenter = false;
@@ -125,7 +125,7 @@ final class MoveMode {
         s.dockRow.invalidate();
     }
 
-    // The little menu above the lifted tile: what its menu has, reached with Up and Down.
+    // The little menu under the lifted tile: what its menu has, reached with Up and Down.
     void buildMoveMenu(final String entry) {
         final View anchor = moving;
         final List<String> labels = new ArrayList<>();
@@ -136,7 +136,7 @@ final class MoveMode {
             labels.add(L.t("Delete folder"));
             moveActions.add(() -> s.folders.deleteFolder(entry));
         } else {
-            labels.add(L.t("Remove from Home"));
+            labels.add(L.t("Remove from top row"));
             moveActions.add(() -> s.removeFromDock(s.dock.indexOf(entry)));
             labels.add(L.t("Create folder"));
             moveActions.add(() -> s.folders.createFolder(entry));
@@ -163,11 +163,11 @@ final class MoveMode {
             moveRows.add(row);
         }
         movePanel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        movePanel.setAlpha(0f); // shown once it has been put above the tile
-        s.base.addView(movePanel, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
+        movePanel.setAlpha(0f); // shown once it has been put under the tile
+        s.apps.addView(movePanel, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.LEFT));
     }
 
-    // Puts the little menu where the menu always was: above the tile, its left edge on the tile's. It slides
+    // Puts the little menu under the tile, its left edge on the tile's. It slides
     // along when the tile moves.
     void positionMoveMenu(boolean animate) {
         if (moving == null || movePanel == null) return;
@@ -180,9 +180,9 @@ final class MoveMode {
         float restLeft = loc[0] + w * (moving.getScaleX() - 1) / 2f - moving.getTranslationX();
         float restTop = loc[1] + h * (moving.getScaleY() - 1) / 2f;
         float left = restLeft - w * (LIFT - 1) / 2f;
-        float top = restTop - h * (LIFT - 1) / 2f;
+        float bottom = restTop + h * (LIFT + 1) / 2f;
         float x = Math.max(s.px(40), Math.min(left, s.screenW - movePanel.getWidth() - s.px(40)));
-        float y = top - movePanel.getHeight() - s.px(30);
+        float y = bottom + s.px(34);
         movePanel.setTranslationY(y);
         if (animate && movePanel.getAlpha() > 0) movePanel.animate().translationX(x).setDuration(240).setInterpolator(smooth).start();
         else movePanel.setTranslationX(x);
@@ -285,7 +285,7 @@ final class MoveMode {
         pulses.clear();
         ((FrameLayout) moving).removeView(arrowLeft);
         ((FrameLayout) moving).removeView(arrowRight);
-        if (movePanel != null) s.base.removeView(movePanel);
+        if (movePanel != null) s.apps.removeView(movePanel);
         movePanel = null;
         moveRows.clear();
         moving.animate().scaleX(moving.hasFocus() ? LIFT : 1f).scaleY(moving.hasFocus() ? LIFT : 1f).setDuration(180).start();
@@ -316,15 +316,15 @@ final class MoveMode {
             case KeyEvent.KEYCODE_DPAD_LEFT: if (down) moveBy(-1); return true;
             case KeyEvent.KEYCODE_DPAD_RIGHT: if (down) moveBy(1); return true;
             case KeyEvent.KEYCODE_DPAD_UP:
-                // Up goes towards the little menu, which sits above the tile; Down goes back to the tile.
-                if (down && e.getRepeatCount() == 0) {
-                    menuIndex = menuIndex < 0 ? moveRows.size() - 1 : Math.max(0, menuIndex - 1);
+                // The little menu is under the tile: Down goes into it, Up goes back to the tile.
+                if (down && e.getRepeatCount() == 0 && menuIndex >= 0) {
+                    menuIndex--;
                     updateMoveMenu();
                 }
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (down && e.getRepeatCount() == 0 && menuIndex >= 0) {
-                    menuIndex = menuIndex + 1 < moveRows.size() ? menuIndex + 1 : -1;
+                if (down && e.getRepeatCount() == 0) {
+                    menuIndex = Math.min(moveRows.size() - 1, menuIndex + 1);
                     updateMoveMenu();
                 }
                 return true;

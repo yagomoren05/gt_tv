@@ -25,7 +25,7 @@ final class Brand extends View {
     @Override protected void onDraw(Canvas c) {
         c.save();
         Ui.fit(c, getWidth(), getHeight());
-        Chrome.image(c, "home/gt-glass.png", 1090, 168, 1810, 653, 255);
+        Chrome.image(c, "home/gt-glass.png", 1030, 250, 1846, 800, 255);
         layout(ui);
         for (int i = 0; i < TITLE.length(); i++) {
             if (TITLE.charAt(i) == ' ' || (i == T_AT && tGone)) continue;

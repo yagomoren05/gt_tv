@@ -7,16 +7,16 @@ import java.util.Locale;
 import java.util.Map;
 
 // The look of GT TV: white and gold. The pages of the menus are the wallpaper far out of focus under a white veil,
-// with white surfaces on them, Inter in navy ink, and gold under whatever the remote is on. Gold as a fill means
-// one thing everywhere: this is where you are. Same 1920 by 1080 canvas as Ui. The games keep the printed look in Chrome.
+// with white surfaces on them, Inter in navy ink, and gold under whatever the remote is on. The apps are the other way
+// round: a gold page, clear glass, and white under what the remote is on. Same 1920 by 1080 canvas as Ui. The games keep the printed look in Chrome.
 final class Glass {
     static final int LABEL = Chrome.INK, SECONDARY = 0xb80a1f33, ACCENT = 0xff695518, // gold that reads on white
         ON_FOCUS = Chrome.PURPLE3, ON_FOCUS_2 = 0xff3f3413;
     static final int GOLD_TOP = 0xfff2e2b4, GOLD_BOTTOM = 0xffcfb062; // what has the focus
     private static final int FILL = 0xa6ffffff, FILL_CLEAR = 0x00ffffff, EDGE = 0xe6ffffff;
     // What a focusable surface is: an app's card in a menu, a wide row or button, a line in a small menu,
-    // an app on the dock, or a round button at the top.
-    static final int CARD = 0, ROW = 1, LINE = 2, DOCK = 3, ROUND = 4;
+    // an app in the top row, a round button over the apps, or a choice in the quick menu.
+    static final int CARD = 0, ROW = 1, LINE = 2, DOCK = 3, ROUND = 4, CHOICE = 5;
 
     // Written straight on the wallpaper of the home screen: ink on a light one, white on a dark one.
     static boolean onDark() { Liquid.Scene s = Liquid.scene; return s != null && s.dark; }
@@ -24,6 +24,7 @@ final class Glass {
     static int homeSoft() { return onDark() ? 0xd9ffffff : SECONDARY; }
     static int homeGold() { return onDark() ? 0xfff0dca6 : ACCENT; }
 
+    static volatile Bitmap gold; // the page of the apps
     private static final int BW = 96, BH = 54;
     static volatile Bitmap backdrop; // the wallpaper, tiny and blurred; set when a wallpaper is shown
     private static final RectF box = new RectF();
@@ -87,6 +88,16 @@ final class Glass {
         p.setShader(new LinearGradient(0, 0, 0, Ui.H, new int[] {0xccfdfcf9, 0xb8f9f4e8}, null, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, Ui.W, Ui.H, p);
         p.setShader(null);
+    }
+
+    // Behind the apps: gold silk.
+    static void goldPage(Canvas c, Ui ui) {
+        ui.rect(c, 0, 0, Ui.W, Ui.H, 0xffe6cd92);
+        Bitmap b = gold;
+        if (b == null) return;
+        box.set(0, 0, Ui.W, Ui.H);
+        ui.p.setColor(0xffffffff);
+        c.drawBitmap(b, null, box, ui.p);
     }
 
     // The large title, with Georgia Tech's logo small on the other side.
@@ -154,7 +165,7 @@ final class Glass {
         }
         Paint p = ui.p;
         p.setStyle(Paint.Style.FILL);
-        p.setColor(onDark() ? Color.argb(Math.round(110 * f), 0, 0, 0) : Color.argb(Math.round(92 * f), 106, 78, 20));
+        p.setColor(Color.argb(Math.round(100 * f), 84, 58, 8));
         float d = m * 4, down = soft * 4;
         box.set(l - d, t - d + down, r + d, b + d + down);
         c.drawBitmap(s, null, box, p); // an alpha picture takes the colour of the paint
@@ -178,17 +189,18 @@ final class Glass {
         p.setStyle(Paint.Style.FILL);
     }
 
-    // f is how focused it is, 0 to 1: the surface fills with gold and a shadow lifts it off the page.
+    // f is how focused it is, 0 to 1: the surface fills with gold, or with white on the gold page, and a shadow lifts it off the page.
     static void platter(Canvas c, Ui ui, float w, float h, float f, int kind) {
-        float in = kind == CARD ? 8 : 0, radius = kind == CARD ? 26 : kind == ROW ? 24 : kind == DOCK ? 30 : kind == ROUND ? h / 2 : 18;
+        float in = kind == CARD || kind == CHOICE ? 8 : 0, radius = in > 0 ? 26 : kind == ROW ? 24 : kind == DOCK ? 30 : kind == ROUND ? h / 2 : 18;
         boolean bare = kind == LINE || kind == ROUND; // nothing there until it has the focus
+        boolean onGold = kind == CARD || kind == DOCK || kind == ROUND;
         float l = in, t = in, r = w - in, b = h - in;
         if (!bare) shadow(c, ui, l, t, r, b, radius, .45f, 1);
         if (!bare) shadow(c, ui, l, t, r, b, radius, f, 2);
-        surface(c, ui, l, t, r, b, radius, bare ? FILL_CLEAR : kind == DOCK ? onDark() ? 0xc8ffffff : 0xa8ffffff : FILL, bare ? 0 : EDGE);
+        surface(c, ui, l, t, r, b, radius, bare ? FILL_CLEAR : onGold ? 0x59ffffff : FILL, bare ? 0 : onGold ? 0x8cffffff : EDGE);
         if (f <= .01f) return;
         Paint p = ui.p;
-        p.setShader(new LinearGradient(0, t, 0, b, GOLD_TOP, GOLD_BOTTOM, Shader.TileMode.CLAMP));
+        p.setShader(new LinearGradient(0, t, 0, b, onGold ? 0xffffffff : GOLD_TOP, onGold ? 0xfffdf9ee : GOLD_BOTTOM, Shader.TileMode.CLAMP));
         p.setColor(Color.argb(Math.round(255 * f), 255, 255, 255));
         box.set(l, t, r, b);
         c.drawRoundRect(box, radius, radius, p);
@@ -264,14 +276,15 @@ final class Glass {
         return w;
     }
 
-    // Moving an app on the dock: the page above the dock, and what the Menu key would do right now.
+    // Moving an app on the dock: the page around the top row, and what the Menu key would do right now.
     static void movePage(Canvas c, Ui ui, String folderHint) {
-        page(c, ui);
-        title(c, ui, L.t("Move"));
-        hintsRow(c, ui, "LEFT RIGHT  MOVE      UP DOWN  MENU      OK  DONE      BACK  CANCEL", 130, 190, true);
+        goldPage(c, ui);
+        ui.text(c, L.t("Move"), 96, 112, 60, LABEL, ui.bold, Paint.Align.LEFT);
+        hints(c, ui, "LEFT RIGHT  MOVE      UP DOWN  MENU      OK  DONE      BACK  CANCEL", 960, 1004);
         if (folderHint != null) {
-            float k = key(c, ui, "MENU", 130, 248, true);
-            ui.text(c, folderHint, 130 + k + 12, 257, 25, SECONDARY, ui.body, Paint.Align.LEFT);
+            float w = key(c, ui, "MENU", 0, 0, false) + 12 + ui.width(folderHint, 25, ui.body), x = 960 - w / 2;
+            x += key(c, ui, "MENU", x, 940, true) + 12;
+            ui.text(c, folderHint, x, 949, 25, SECONDARY, ui.body, Paint.Align.LEFT);
         }
     }
 }

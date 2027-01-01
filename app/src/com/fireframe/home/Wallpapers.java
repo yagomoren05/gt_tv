@@ -167,6 +167,11 @@ final class Wallpapers {
             if (b == null) b = decode(WALLPAPERS[0][0]);
             final Bitmap photo = b, soft = Glass.blur(b);
             final Liquid.Scene scene = Liquid.look(b);
+            if (Glass.gold == null) {
+                Bitmap g = s.bitmap("home/gold.jpg"); // the page of the apps never changes: once is enough
+                Liquid.gold = Liquid.look(g);
+                Glass.gold = g;
+            }
             s.post(() -> {
                 if (!key.equals(shownWallpaper)) return;
                 cachedKey = imageKey;
@@ -175,6 +180,9 @@ final class Wallpapers {
                 Liquid.scene = scene;
                 s.look.applyTone();
                 s.refreshPages();
+                s.apps.getChildAt(0).invalidate();
+                s.glass.invalidate();
+                s.topBar.invalidate();
                 setPhoto(photo);
                 s.root.invalidate();
             });

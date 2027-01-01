@@ -140,7 +140,7 @@ final class Folders {
     void openDockPicker(View anchor) {
         Map<String, String> all = s.installed(), others = new LinkedHashMap<>();
         for (Map.Entry<String, String> a : all.entrySet()) if (!s.dock.contains(a.getKey())) others.put(a.getKey(), a.getValue());
-        s.showGrid(L.t("Add apps"), L.t("Press OK on an app to add it to Home"), others, HomeScreen.PICK, null, anchor);
+        s.showGrid(L.t("Add apps"), L.t("Press OK on an app to add it to the top row"), others, HomeScreen.PICK, null, anchor);
     }
 
     // Puts an app on the dock and picks its tile up, so it can be put where it belongs straight away.

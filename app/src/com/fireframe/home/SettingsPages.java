@@ -79,15 +79,13 @@ final class SettingsPages {
         new Setting("night_until", "Night until", "6", new String[] {"5", "6", "7", "8"}, new String[] {"5:00", "6:00", "7:00", "8:00"}),
     };
     static final Setting[] DOCK_SETTINGS = {
-        new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
-        new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
+        new Setting("dock_size", "App size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
+        new Setting("dock_fit", "Top row as wide as its apps", "off", OFF_ON, OFF_ON_SHOWN),
+        new Setting("dock_style", "Top row", "glass", new String[] {"glass", "tiles"}, new String[] {"On glass", "Without glass"}),
         new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"One colour", "In colour"}),
-        new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
-        new Setting("drawer_labels", "App names in the drawer", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
+        new Setting("labels", "App names in the top row", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
+        new Setting("drawer_labels", "App names in the list", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("glass", "Glass", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Frosted", "Normal", "Clear"}),
-        new Setting("recent", "Recently used apps", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("hidden_apps_open", "Hidden apps", "", null, null), // not a value: OK opens the list (openSettingsPage)
     };
     static final Setting[] UPDATE_SETTINGS = {
@@ -109,7 +107,7 @@ final class SettingsPages {
         new Setting("Background", BACKGROUND_SETTINGS),
         new Setting("idle", "Idle screen", "5", new String[] {"0", "2", "5", "10", "20"}, new String[] {"Off", "2 min", "5 min", "10 min", "20 min"}),
         new Setting("Night mode", NIGHT_SETTINGS),
-        new Setting("Dock and apps", DOCK_SETTINGS),
+        new Setting("Apps", DOCK_SETTINGS),
         new Setting("amazon_block", "Block Amazon home screen", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("Server features", SERVER_SETTINGS),
         new Setting("Updates", UPDATE_SETTINGS),

@@ -20,7 +20,7 @@ final class Liquid {
         }
     }
 
-    static volatile Scene scene;
+    static volatile Scene scene, gold; // the wallpaper, and the gold page of the apps
 
     private Liquid() {}
 

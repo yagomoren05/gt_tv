@@ -23,7 +23,7 @@ final class QuickMenu {
     ViewGroup hudLayer;
 
     View hudTile(int kind, String label, final int which) {
-        HomeScreen.TicketTile t = s.focusTile(HomeScreen.CARD, 1.05f);
+        HomeScreen.TicketTile t = s.focusTile(HomeScreen.CHOICE, 1.05f);
         LinearLayout col = new LinearLayout(s.ctx);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);

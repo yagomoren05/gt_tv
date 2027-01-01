@@ -3,6 +3,7 @@
 
   python3 tools/whitegold.py
     app/assets/wallpapers/whitegold.jpg   folds of white silk with gold light in them
+    app/assets/home/gold.jpg              the same silk all in gold, behind the apps
     app/assets/home/gt-glass.png          the GT logo as a piece of gold glass
 """
 import numpy as np
@@ -23,12 +24,14 @@ def ramp(t, stops):
     return np.stack([np.interp(t, xs, [s[1][i] for s in stops]) for i in range(3)], -1)
 
 
-def wallpaper(w=1920, h=1080, ss=2):
+def wallpaper(w=1920, h=1080, ss=2, gilded=False):
     W, H = w * ss, h * ss
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     x = x / W * 1.78
     y = y / H
     img = ramp(np.clip(y * .75 + (1.78 - x) * .12, 0, 1), [(0, (253, 252, 249)), (.55, (249, 245, 236)), (1, (238, 226, 198))])
+    if gilded:
+        img = ramp(np.clip(y * .6 + x * .2, 0, 1), [(0, (247, 232, 192)), (.5, (232, 208, 148)), (1, (214, 184, 114))])
     glow = np.exp(-(((x - 1.35) / .62) ** 2 + ((y - .26) / .42) ** 2))
     img += glow[..., None] * np.array([2, -2, -16])
     # Sheets of silk, back to front. Each is a band under a slow curve, lit along its upper edge.
@@ -46,7 +49,11 @@ def wallpaper(w=1920, h=1080, ss=2):
         t = np.clip(d / depth, 0, 1)
         white = ramp(np.clip(t * .72 + fold * .16, 0, 1), [(0, (255, 254, 251)), (.45, (250, 245, 234)), (1, (233, 220, 190))])
         golden = ramp(np.clip(t * .8 + fold * .24, 0, 1), [(0, (250, 236, 200)), (.28, (229, 205, 146)), (.62, (203, 172, 102)), (1, (176, 143, 74))])
+        if gilded:  # calmer and lighter, because a page of apps goes over it
+            golden = ramp(np.clip(t * .8 + fold * .2, 0, 1), [(0, (249, 235, 198)), (.35, (236, 213, 156)), (1, (211, 179, 106))])
         k = (gold * smooth(.05, .9, u + .25 * np.sin(ph * 5)))[..., None]
+        if gilded:
+            k = np.ones_like(k)
         sheet = white * (1 - k) + golden * k
         rim = np.exp(-np.clip(d, 0, None) / .0035)[..., None] * (.35 + .65 * smooth(.1, .8, u))[..., None]
         sheet = sheet * (1 - rim * .75) + np.array([255, 250, 234]) * rim * .75
@@ -102,4 +109,5 @@ def glass_logo(width=900, ss=2):
 
 if __name__ == "__main__":
     wallpaper().save(OUT / "wallpapers/whitegold.jpg", quality=93, subsampling=0)
+    wallpaper(1280, 720, gilded=True).save(OUT / "home/gold.jpg", quality=93, subsampling=0)
     glass_logo().save(OUT / "home/gt-glass.png", optimize=True)
