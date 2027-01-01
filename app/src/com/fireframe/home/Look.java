@@ -40,6 +40,7 @@ final class Look {
             t.setShadowLayer(Glass.onDark() ? s.px(14) : 0, 0, s.px(2), 0x99000000);
         s.brand.invalidate();
         s.datePane.invalidate();
+        s.rest.invalidate();
         s.namePane.invalidate();
     }
 

@@ -121,6 +121,9 @@ public class HomeScreen extends FrameLayout {
     // apps, a gold page with the top row of apps (the dock), the list of all the others under it, and the round buttons.
     FrameLayout apps;
     boolean appsOpen;
+    private final android.graphics.Path arrow = new android.graphics.Path();
+    private final Paint line = new Paint(Paint.ANTI_ALIAS_FLAG);
+    { line.setStyle(Paint.Style.STROKE); line.setStrokeCap(Paint.Cap.ROUND); line.setStrokeJoin(Paint.Join.ROUND); }
     View rest; // has the focus while there is nothing to choose, so that the keys arrive
     MenuScroll listScroll;
     GridLayout list;
@@ -255,7 +258,26 @@ public class HomeScreen extends FrameLayout {
         hero.addView(greeting, new LinearLayout.LayoutParams(dlp));
         base.addView(hero, at(96, 160, 980, 600));
 
-        rest = new View(ctx);
+        rest = new View(ctx) {
+            // The arrow at the bottom: press Down for the apps.
+            @Override protected void onDraw(Canvas c) {
+                c.save();
+                c.scale(s, s);
+                arrow.rewind();
+                arrow.moveTo(926, 980);
+                arrow.lineTo(960, 1012);
+                arrow.lineTo(994, 980);
+                if (Glass.onDark()) { // a bright spot of a dark photo can be under it
+                    line.setStrokeWidth(13);
+                    line.setColor(0x50000000);
+                    c.drawPath(arrow, line);
+                }
+                line.setStrokeWidth(8);
+                line.setColor(Glass.homeInk());
+                c.drawPath(arrow, line);
+                c.restore();
+            }
+        };
         rest.setFocusable(true);
         rest.setFocusableInTouchMode(true);
         rest.setContentDescription(L.t("Home"));
@@ -310,7 +332,7 @@ public class HomeScreen extends FrameLayout {
         caption.setPadding(px(26), px(13), px(26), px(13));
         caption.setAlpha(0);
         FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-        clp.bottomMargin = px(64);
+        clp.bottomMargin = px(130); // over the arrow
         base.addView(caption, clp);
 
         // MoveMode still owns the hint text and visibility, including the folder target.
