@@ -709,8 +709,8 @@ public class HomeScreen extends FrameLayout {
     // Dock style "Separate tiles": the same dock without the glass under it. Only whole tiles are in view: the dock
     // scrolls one tile at a time and arrows show that more apps are off to the side.
     boolean dockTiles() { return "tiles".equals(prefs.getString("dock_style", "glass")); }
-    boolean colorIcons() { return "color".equals(prefs.getString("icons", "white")); }
-    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "white"); }
+    boolean colorIcons() { return "color".equals(prefs.getString("icons", "color")); }
+    String dockLook() { return prefs.getString("dock_style", "glass") + "," + prefs.getString("icons", "color"); }
     int dockGapPx() { return px(16); } // on each side of a tile
     int dockStepPx() { return px(tileW()) + 2 * dockGapPx(); }
     int dockVisible() { return compact() ? 7 : 6; }
@@ -947,7 +947,7 @@ public class HomeScreen extends FrameLayout {
         } else {
             appIcon(icon, p, 20);
             iw = colorIcons() ? w - 64 : 88;
-            ih = colorIcons() ? face - 50 : 88;
+            ih = colorIcons() ? face - (onDock ? 50 : 66) : 88; // a card has 8 of air on each side
         }
         FrameLayout.LayoutParams ilp = new FrameLayout.LayoutParams(px(iw), px(ih), Gravity.TOP | Gravity.CENTER_HORIZONTAL);
         ilp.topMargin = px((face - ih) / 2f);

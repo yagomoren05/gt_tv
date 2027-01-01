@@ -82,7 +82,7 @@ final class SettingsPages {
         new Setting("dock_size", "App size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Top row as wide as its apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("dock_style", "Top row", "glass", new String[] {"glass", "tiles"}, new String[] {"On glass", "Without glass"}),
-        new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"One colour", "In colour"}),
+        new Setting("icons", "App icons", "color", new String[] {"color", "white"}, new String[] {"In colour", "One colour"}),
         new Setting("labels", "App names in the top row", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
         new Setting("drawer_labels", "App names in the list", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("glass", "Glass", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Frosted", "Normal", "Clear"}),

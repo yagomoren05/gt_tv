@@ -223,7 +223,7 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Apps > App size | Normal, Compact. Six or seven apps in a row |
 | Apps > Top row as wide as its apps | Off, On. On: the top row is centred, and one app gives a one-tile row. It changes size like a drop of liquid |
 | Apps > Top row | On glass (default), Without glass |
-| Apps > App icons | One colour (default), In colour. In colour: every app shows its own icon in colour instead of the navy logo or grey icon, everywhere |
+| Apps > App icons | In colour (default): every app shows its own icon. One colour: navy logos and grey icons instead |
 | Apps > App names in the top row | Always (default), Only when selected, Never |
 | Apps > App names in the list | On (default), Off |
 | Apps > Glass | Frosted, Normal, Clear. How much milk is in the glass of the top row, the buttons, the name and the date |

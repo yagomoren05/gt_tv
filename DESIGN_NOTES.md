@@ -7,6 +7,7 @@ The home screen and every menu, redrawn from nothing on 2027-01-01. Apple's Liqu
 - **Gold means focus.** Surfaces are white and text is navy ink. The one thing filled with gold is where the remote is (`Glass.platter`). On the gold page it is the other way round: clear glass, and solid white where the remote is.
 - **The glass** (`Liquid.java`). Android 11 cannot blur a view, but the wallpaper does not move. Each pane is worked out once from it: out of focus, bent at the rim, the colours parting slightly where it bends most. It is redone when the wallpaper, its size or the setting changes, and costs one bitmap per frame.
 - **Any wallpaper.** If the photo is dark where the clock sits, the text on it turns white and the glass turns smoky. The menus stay white over any photo.
+- **App icons** are in their own colours. The setting for one colour is still there.
 - **Artwork.** `tools/whitegold.py` draws the silk wallpaper, the gold page and the glass logo.
 - **Intro.** `IntroActivity` and `private/intro.mp4` are as they were. The build now says so if the video is missing.
 
