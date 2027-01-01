@@ -13,8 +13,10 @@ import java.util.Random;
 // a crane lowers the T back into its place. Nothing here takes focus or keys: it is only drawn, over the banner
 // and under the menus.
 final class BuzzGag extends View {
-    static final float FEET = 654, HEIGHT = 214;      // where he stands, and how tall he is, in the 1920 by 1080 canvas
+    static final float HEIGHT = 214;                 // how tall he is, in the 1920 by 1080 canvas
+    private float FEET = 790;                        // where he stands: on the edge of the dock
     static final float SPEED = 170, RAMP = 0.4f;     // pixels a second, seconds to get up to speed or stop
+    static final float CARRY = 1.1f;                 // how much the T grows on its way down to him
     static final float STRIDE = 52;                  // one step, in pixels
     static final long PAUSE = 650, FALL = 1100, BEAT = 200, WAIT = 10000, LOWER = 3800, SETTLE = 520, RETRACT = 1500;
 
@@ -134,6 +136,7 @@ final class BuzzGag extends View {
         xs = Brand.LX[Brand.T_AT] + Brand.tW / 2f;
         enterS = trapezoidSeconds(Math.abs(xs - x0), true);
         exitS = trapezoidSeconds(Math.abs(x1 - xs), false);
+        if (home.glass.getHeight() > 0) FEET = home.glass.getTop() / home.s + 3;
         t0 = SystemClock.uptimeMillis();
         state = 1;
         postInvalidateOnAnimation();
@@ -239,9 +242,9 @@ final class BuzzGag extends View {
                 cx = restCx + (xs - dir * 92 - restCx) * smooth(u);
                 cy = restCy + (FEET - 128 - restCy) * g;
                 tilt = carryTilt * smooth(u) + (float) Math.sin(u * Math.PI * 3) * 6 * (1 - u);
-                sc = 1f - .22f * smooth(u);
+                sc = 1f + CARRY * smooth(u);
             } else {
-                cx = carryX; cy = carryY; tilt = carryTilt; sc = .78f;
+                cx = carryX; cy = carryY; tilt = carryTilt; sc = 1f + CARRY;
                 float since = es - (fallAt + fall);
                 if (since < .18f) squash = 1f - .035f * (float) Math.sin(since / .18f * Math.PI); // the weight lands on him
             }
@@ -317,7 +320,7 @@ final class BuzzGag extends View {
         }
         float py = hookY + dy - lift; // pivot: the hook ring
         touch(hx - 190, -40, hx + 190, Math.max(py + 120, showT ? Brand.lbase + dy + 90 : 0));
-        line.setColor(Chrome.INK);
+        line.setColor(Glass.homeInk());
         line.setStrokeWidth(5);
         c.drawLine(hx, -30, hx, py - 14, line);
 
@@ -327,7 +330,7 @@ final class BuzzGag extends View {
         // ring, shackle block and the two slings down to the corners of the T's bar
         line.setStrokeWidth(5);
         c.drawCircle(0, 0, 11, line);
-        blob.setColor(Chrome.INK2);
+        blob.setColor(Glass.homeInk());
         box.set(-17, 12, 17, 38);
         c.drawRoundRect(box, 5, 5, blob);
         line.setStrokeWidth(3);

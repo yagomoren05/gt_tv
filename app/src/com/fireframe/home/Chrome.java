@@ -107,53 +107,6 @@ final class Chrome {
         margins(c, ui);
     }
 
-    // Translucent paper over the selected wallpaper, with restrained champagne accents.
-    static void brandBackground(Canvas c, Ui ui) {
-        Paint p = ui.p;
-        p.setStyle(Paint.Style.FILL);
-        p.setShader(new LinearGradient(0, 0, Ui.W, Ui.H,
-                new int[] {0x28f8ead2, 0x12f4f6fb, 0x20f5dfb1}, null, Shader.TileMode.CLAMP));
-        c.drawRect(0, 0, Ui.W, Ui.H, p);
-        p.setShader(null);
-        // A quiet ambient glint gives the wallpaper a soft, layered finish without a bright overlay.
-        p.setShader(new RadialGradient(1480, 230, 680,
-                new int[] {0x28ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
-        c.drawRect(760, 0, Ui.W, 840, p);
-        p.setShader(null);
-    }
-
-    // Frosted surface with a soft lift, translucent fill and fine top/bottom reflections.
-    static void glassSurface(Canvas c, Ui ui, float l, float t, float r, float b, float radius) {
-        Paint p = ui.p;
-        RectF box = new RectF(l, t, r, b);
-        p.setStyle(Paint.Style.FILL);
-        p.setShader(null);
-        p.setColor(0x3a102235);
-        c.drawRoundRect(new RectF(l, t + 12, r, b + 12), radius, radius, p);
-
-        // A lighter, more transparent frost keeps the wallpaper visible through each card.
-        p.setShader(new LinearGradient(0, t, 0, b,
-                new int[] {0xb8ffffff, 0x91fbfcfd, 0x7cf7f0e5}, null, Shader.TileMode.CLAMP));
-        c.drawRoundRect(box, radius, radius, p);
-        p.setShader(null);
-
-        // The narrow white reflection along the top gives the surface its polished glass edge.
-        p.setShader(new LinearGradient(0, t, 0, t + Math.min(56, (b - t) * .28f),
-                new int[] {0x92ffffff, 0x00ffffff}, null, Shader.TileMode.CLAMP));
-        c.drawRoundRect(new RectF(l + 4, t + 3, r - 4, t + Math.min(58, (b - t) * .30f)),
-                Math.max(1, radius - 4), Math.max(1, radius - 4), p);
-        p.setShader(null);
-
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(2.5f);
-        p.setColor(0xeaffffff);
-        c.drawRoundRect(new RectF(l + 1.25f, t + 1.25f, r - 1.25f, b - 1.25f), radius, radius, p);
-        p.setStrokeWidth(1.25f);
-        p.setColor(0x92d0b46f);
-        c.drawLine(l + radius, b - 1, r - radius, b - 1, p);
-        p.setStyle(Paint.Style.FILL);
-    }
-
     // Two ink rules down each edge, with the purple and gold tab sitting on them.
     static void margins(Canvas c, Ui ui) {
         int rule = 0x99000000;
@@ -389,39 +342,5 @@ final class Chrome {
         ui.p.setColor(PAPER2);
         c.drawPath(in, ui.p);
         if (logo != null) image(c, logo, l + w * 0.12f, top + h * 0.1f, r - w * 0.12f, top + k - h * 0.05f, 255);
-    }
-
-    // Translucent rounded tile for launcher icons and quick-menu choices.
-    static void tileFace(Canvas c, Ui ui, float w, float h, boolean focused, boolean goldFace) {
-        tileFace(c, ui, w, h, focused ? 1f : 0f, goldFace);
-    }
-
-    // f is how focused the tile is, 0 to 1, so it can fade in with the icon lifting.
-    static void tileFace(Canvas c, Ui ui, float w, float h, float f, boolean goldFace) {
-        float l = 6, t = 4, r = w - 8, b = h - 8;
-        Paint p = ui.p;
-        p.setStyle(Paint.Style.FILL);
-        float lift = 2 * f, radius = Math.min(22, h * .13f);
-        RectF face = new RectF(l, t - lift, r, b - lift);
-        p.setColor(0x24102235);
-        c.drawRoundRect(new RectF(l + 1, t + 3, r + 1, b + 3), radius, radius, p);
-        if (f > .01f) {
-            // Warm double edge and soft inner halo make remote focus easy to spot from the couch.
-            p.setStyle(Paint.Style.STROKE);
-            p.setStrokeWidth(18f * f);
-            p.setColor(Color.argb((int) (52 * f), 255, 199, 70));
-            c.drawRoundRect(new RectF(face.left + 5, face.top + 5, face.right - 5, face.bottom - 5), radius + 5, radius + 5, p);
-            p.setStrokeWidth(7f * f);
-            p.setColor(Color.argb((int) (112 * f), 255, 224, 139));
-            c.drawRoundRect(new RectF(face.left + 2, face.top + 2, face.right - 2, face.bottom - 2), radius + 2, radius + 2, p);
-            p.setStyle(Paint.Style.FILL);
-        }
-        p.setColor(Ui.mix(0x50ffffff, 0xe8e2d5b9, f));
-        c.drawRoundRect(face, radius, radius, p);
-        p.setStyle(Paint.Style.STROKE);
-        p.setStrokeWidth(1.5f + 1.5f * f);
-        p.setColor(Ui.mix(0x7898a3ad, 0xffffd46a, f));
-        c.drawRoundRect(new RectF(face.left + .75f, face.top + .75f, face.right - .75f, face.bottom - .75f), radius, radius, p);
-        p.setStyle(Paint.Style.FILL);
     }
 }

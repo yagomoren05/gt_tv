@@ -2,7 +2,6 @@ package com.fireframe.home;
 
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
-import android.view.View;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -157,26 +156,24 @@ final class Wallpapers {
         shownWallpaper = key;
         seenPhotoVersion = photoVersion;
         boolean campus = Brand.KEY.equals(key);
-        // Keep the glass home composition above every wallpaper choice.
-        s.brand.setVisibility(View.VISIBLE);
-        s.clock.setTypeface(Chrome.TEXT);
-        s.moveHint.setBackgroundColor(android.graphics.Color.TRANSPARENT);
-        s.look.clockSize = 0;
-        s.look.applyClockSize();
-        String imageKey = campus ? "sunrise" : key; // warm built-in photo behind the Georgia Tech home
+        String imageKey = campus ? "whitegold" : key;
         if (imageKey.equals(cachedKey) && cachedPhoto != null) {
             setPhoto(cachedPhoto);
+            s.look.applyTone();
             return;
         }
         new Thread(() -> {
             Bitmap b = decode(imageKey);
             if (b == null) b = decode(WALLPAPERS[0][0]);
             final Bitmap photo = b, soft = Glass.blur(b);
+            final Liquid.Scene scene = Liquid.look(b);
             s.post(() -> {
                 if (!key.equals(shownWallpaper)) return;
                 cachedKey = imageKey;
                 cachedPhoto = photo;
                 Glass.backdrop = soft;
+                Liquid.scene = scene;
+                s.look.applyTone();
                 s.refreshPages();
                 setPhoto(photo);
                 s.root.invalidate();

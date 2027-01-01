@@ -23,7 +23,7 @@ The stock Fire TV image above is an example from upstream FireFrame, not a Xiaom
 
 ## What you get
 
-- **A Georgia Tech home screen by default.** The home screen uses GT colours and branding, with Tech Tower and Ramblin' Reck artwork, plus the app dock and wallpaper choices.
+- **A Georgia Tech home screen by default.** White and gold, with the GT logo as a piece of glass, a large clock and the apps on a Liquid Glass dock. Buzz still drops by for the T of Tech.
 - **The Home button opens GT TV** when Android TV has it selected as the home app. The install script sets the preferred home app and saves the previous one for undo.
 - **GT intro and screensaver videos.** The optional intro video is local/private and is not included in Git. Personal screensaver videos can be supplied from a folder or USB; see `./fireframe.sh videos`.
 - **An app drawer** with everything installed, and a row of recently used apps. Hold OK on any app to put it on the dock, put it in a folder, hide it or uninstall it.
@@ -222,12 +222,12 @@ Settings at the top right, then **FireFrame settings**. Press OK on a row to go 
 | Night mode > Also in other apps (Beta) | Off, On. On: dims everything with a window above all apps while it is night. Off by default because it uses extra resources; may not dim protected video on every device. |
 | Dock and apps > Dock size | Normal, Compact. Compact tiles are smaller, so more fit on the dock |
 | Dock and apps > Dynamic dock | Off, On. On: the dock is centred and only as wide as its apps, so one app gives a one-tile dock. It changes size like a drop of liquid |
-| Dock and apps > Dock style | Glass bar (default), Separate tiles. Separate tiles: no glass bar, the tiles sit a little lower with a gap between them, and only whole tiles are in view (five, or six when compact). The dock scrolls one tile at a time, and arrows at the screen edges show that more apps are off to that side. Dynamic dock has no effect here |
-| Dock and apps > App icons | White (default), In colour. In colour: every app shows its own icon in colour instead of the white logo or grey icon, on the dock, in folders and in the app drawer |
+| Dock and apps > Dock style | Glass bar (default), Separate tiles: the same dock without the glass under it |
+| Dock and apps > App icons | One colour (default), In colour. In colour: every app shows its own icon in colour instead of the navy logo or grey icon, on the dock, in folders and in the app drawer |
 | Dock and apps > Down opens all apps | Off (default), On. On: Down on a dock tile opens the app drawer, like the grid button at the top |
 | Dock and apps > Labels | Always (default), Only when selected, Never. The name under each dock app |
 | Dock and apps > App names in the drawer | On (default), Off |
-| Dock and apps > Glass | Light, Normal, Dark. How dark the dock is |
+| Dock and apps > Glass | Frosted, Normal, Clear. How much milk is in the glass of the dock and the top buttons |
 | Dock and apps > Recently used apps | On (default), Off. A row of the last apps at the top of the app drawer |
 | Dock and apps > Hidden apps | The number of apps hidden from FireFrame (see Folders). OK opens them, and OK on one shows it again |
 | Block Amazon home screen (Fire OS) | On, Off. This setting controls the Fire TV overlay only; it has no role in Android TV's standard home-app selection. |

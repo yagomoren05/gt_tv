@@ -19,7 +19,7 @@ final class QuickMenu {
     // The quick menu is a Beta feature. This is its default for a new install.
     static final String HUD_DEFAULT = "off";
 
-    static final int HUD_PROFILE = 0, HUD_APPS = 1, HUD_SLEEP = 2, HUD_MIRROR = 3, HUD_SETTINGS = 4, HUD_GAMES = 5, HUD_PARTY = 6, HUD_MOVIES = 7, HUD_VPN = 8;
+    static final int HUD_PROFILE = 0, HUD_APPS = 1, HUD_SLEEP = 2, HUD_MIRROR = 3, HUD_SETTINGS = 4, HUD_GAMES = 5, HUD_PARTY = 6, HUD_MOVIES = 7, HUD_VPN = 8, HUD_IMAGE = 9;
     ViewGroup hudLayer;
 
     View hudTile(int kind, String label, final int which) {
@@ -52,10 +52,10 @@ final class QuickMenu {
     void openHud() {
         if (hudLayer != null) return;
         FrameLayout layer = new FrameLayout(s.ctx);
+        layer.setClipChildren(false);
         layer.addView(new GlassView(s, 0, 0xD0000000), new FrameLayout.LayoutParams(-1, -1));
         TextView time = new TextView(s.ctx);
         s.style(time, 72, s.ui.bold);
-        time.setShadowLayer(s.px(16), 0, s.px(2), 0x40000000);
         time.setText(s.clock.getText());
         layer.addView(time, s.at(140, 60, -2, -2));
         if (s.dateLine.getVisibility() == View.VISIBLE) {

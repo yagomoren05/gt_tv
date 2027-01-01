@@ -35,4 +35,7 @@ KS=${KEYSTORE:-key.jks}; PASS=${KEYSTORE_PASS:-fireframe}
 [ -f "$KS" ] || keytool -genkeypair -keystore "$KS" -storepass "$PASS" -keypass "$PASS" -alias fireframe \
   -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=FireFrame" >/dev/null 2>&1
 java -jar "$BT/lib/apksigner.jar" sign --ks "$KS" --ks-pass "pass:$PASS" --out out/fireframe.apk out/aligned.apk
+# The intro video is not in Git, so a fresh copy of this folder builds without it. Better said than found out on the TV.
+if [ -f app/assets/private/intro.mp4 ]; then echo "With the intro video."
+else echo "WARNING: no intro video. Copy intro.mp4 to app/assets/private/ and build again to have it." >&2; fi
 echo "Built out/fireframe.apk ($(du -k out/fireframe.apk | cut -f1) KB)"

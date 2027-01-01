@@ -14,7 +14,7 @@ import org.json.JSONObject;
 // from grey to colour as the download goes, the title, a gold bar and the time left. It asks the movie bridge
 // every few seconds and draws nothing at all while there is nothing to show. Over the banner, under the menus.
 final class DownloadBar extends View {
-    private static final float L = 480, T = 26, R = 990, B = 174;   // where it sits in the 1920 by 1080 canvas
+    private static final float L = 560, T = 40, R = 1120, B = 188;   // where it sits in the 1920 by 1080 canvas
     private static final long CYCLE = 7000;
 
     private static final class Item {
@@ -166,16 +166,15 @@ final class DownloadBar extends View {
 
     private void draw(Canvas c, Item it, int n, int idx, long now) {
         boolean done = it.state.equals("done"), search = it.state.equals("searching");
-        Chrome.card(c, ui, L, T, R, B, Chrome.PAPER, 7);
-        ui.frame(c, L + 5, T + 5, R - 5, B - 5, done ? Chrome.GOLD : Chrome.PURPLE, done ? 3 : 2);
+        Glass.sheet(c, ui, L, T, R, B, 34);
         // the poster, grey first, then colour from the bottom as the download goes
         float pw = 76, ph = 114, px = L + 20, py = T + 17;
         box.set(px, py, px + pw, py + ph);
         Bitmap bm = MoviesApi.poster(it.poster, this::tick);
         float p = done ? 1f : search ? 0f : Math.max(0f, Math.min(1f, it.shown));
         if (bm == null) {
-            ui.rect(c, px, py, px + pw, py + ph, Chrome.PURPLE2);
-            ui.text(c, it.title.isEmpty() ? "" : it.title.substring(0, 1).toUpperCase(), px + pw / 2, py + 66, 46, Chrome.GOLD2, Chrome.SLAB, Paint.Align.CENTER);
+            ui.rect(c, px, py, px + pw, py + ph, Glass.GOLD_TOP);
+            ui.text(c, it.title.isEmpty() ? "" : it.title.substring(0, 1).toUpperCase(), px + pw / 2, py + 66, 46, Glass.ACCENT, ui.bold, Paint.Align.CENTER);
         } else {
             c.drawBitmap(bm, null, box, gray);
             if (p > 0f) {
@@ -186,7 +185,6 @@ final class DownloadBar extends View {
                 if (!done && p < 1f) ui.rect(c, px, py + ph * (1 - p) - 1, px + pw, py + ph * (1 - p) + 1, Chrome.GOLD2);
             }
         }
-        ui.frame(c, px, py, px + pw, py + ph, done ? Chrome.GOLD : Chrome.INK, 2);
         float x0 = px + pw + 22, x1 = R - 24, w = x1 - x0;
         // eyebrow, with a small diamond that breathes
         float pulse = done ? 1f : .55f + .45f * (float) Math.sin(now / 380.0);
@@ -195,7 +193,7 @@ final class DownloadBar extends View {
         Path d = new Path();
         d.moveTo(x0 + 6, T + 24); d.lineTo(x0 + 12, T + 30); d.lineTo(x0 + 6, T + 36); d.lineTo(x0, T + 30); d.close();
         c.drawPath(d, ui.p);
-        ui.caps(c, MovieMath.eyebrow(it.state, it.quality, it.dual), x0 + 22, T + 36, 17, done ? 0xff1f7a47 : Chrome.MUTED, 4, Paint.Align.LEFT);
+        ui.text(c, Glass.sentence(MovieMath.eyebrow(it.state, it.quality, it.dual)), x0 + 22, T + 38, 21, done ? 0xff1f7a47 : Glass.SECONDARY, ui.body, Paint.Align.LEFT);
         if (n > 1) {
             for (int i = 0; i < n; i++) {
                 ui.p.setColor(i == idx ? Chrome.PURPLE : Chrome.PAPER3);
@@ -205,41 +203,39 @@ final class DownloadBar extends View {
         // the title, shortened to fit
         String head = it.title + (it.year > 0 ? "  " + it.year : "");
         if (it.fitted == null || it.fitW != w) { it.fitted = fit(head, w, 28); it.fitW = w; }
-        ui.text(c, it.fitted, x0, T + 76, 28, Chrome.INK, Chrome.SLAB, Paint.Align.LEFT);
+        ui.text(c, it.fitted, x0, T + 76, 28, Chrome.INK, ui.bold, Paint.Align.LEFT);
         // the bar
-        float by = T + 88, bh = 10;
-        ui.rect(c, x0, by, x1, by + bh, Chrome.PAPER3);
+        float by = T + 90, bh = 8;
+        Path track = new Path();
+        box.set(x0, by, x1, by + bh);
+        track.addRoundRect(box, bh / 2, bh / 2, Path.Direction.CW);
+        c.save();
+        c.clipPath(track);
+        ui.rect(c, x0, by, x1, by + bh, 0x1f0a1f33);
         if (search) {
             float seg = w * .28f, pos = (now % 1700) / 1700f * (w + seg) - seg;
-            c.save();
-            c.clipRect(x0, by, x1, by + bh);
             ui.rect(c, x0 + pos, by, x0 + pos + seg, by + bh, Chrome.GOLD);
-            c.restore();
-        } else {
-            float fw = w * (done ? 1f : Math.max(0f, Math.min(1f, it.shown)));
-            ui.rect(c, x0, by, x0 + fw, by + bh, done ? 0xff2f9e5f : Chrome.GOLD);
-            ui.rect(c, x0, by, x0 + fw, by + 3, done ? 0xff5cc98a : Chrome.GOLD2);
-        }
-        ui.frame(c, x0, by, x1, by + bh, Chrome.INK, 1.5f);
+        } else ui.rect(c, x0, by, x0 + w * (done ? 1f : Math.max(0f, Math.min(1f, it.shown))), by + bh, done ? 0xff2f9e5f : Chrome.GOLD);
+        c.restore();
         // under it: the big percentage on the left, the time and the size on the right
         float my = T + 126;
         if (done) {
-            ui.text(c, "READY", x0, my, 30, 0xff1f7a47, Chrome.SLAB, Paint.Align.LEFT);
-            ui.caps(c, "OPEN JELLYFIN TO WATCH", x1, my - 2, 16, Chrome.MUTED, 4, Paint.Align.RIGHT);
+            ui.text(c, "Ready", x0, my, 28, 0xff1f7a47, ui.bold, Paint.Align.LEFT);
+            ui.text(c, "Open Jellyfin to watch", x1, my - 2, 21, Glass.SECONDARY, ui.body, Paint.Align.RIGHT);
         } else if (search) {
-            ui.caps(c, "THIS CAN TAKE A MINUTE", x0, my - 2, 16, Chrome.MUTED, 4, Paint.Align.LEFT);
+            ui.text(c, "This can take a minute", x0, my - 2, 21, Glass.SECONDARY, ui.body, Paint.Align.LEFT);
         } else {
-            ui.text(c, MovieMath.percent(it.shown) + "%", x0, my, 30, Chrome.PURPLE, Chrome.SLAB, Paint.Align.LEFT);
+            ui.text(c, MovieMath.percent(it.shown) + "%", x0, my, 28, Glass.LABEL, ui.bold, Paint.Align.LEFT);
             String eta = MovieMath.eta(it.eta);
-            String sz = it.size > 0 ? MovieMath.gb(it.size - it.left) + " OF " + MovieMath.gb(it.size) : "";
+            String sz = it.size > 0 ? MovieMath.gb(it.size - it.left) + " of " + MovieMath.gb(it.size) : "";
             String right = eta.isEmpty() ? sz : sz.isEmpty() ? eta : eta + "   " + sz;
-            ui.caps(c, right, x1, my - 2, 16, Chrome.MUTED, 4, Paint.Align.RIGHT);
+            ui.text(c, right, x1, my - 2, 21, Glass.SECONDARY, ui.body, Paint.Align.RIGHT);
         }
     }
 
     private String fit(String s, float w, float size) {
-        if (ui.width(s, size, Chrome.SLAB) <= w) return s;
-        while (s.length() > 3 && ui.width(s + "...", size, Chrome.SLAB) > w) s = s.substring(0, s.length() - 1);
+        if (ui.width(s, size, ui.bold) <= w) return s;
+        while (s.length() > 3 && ui.width(s + "...", size, ui.bold) > w) s = s.substring(0, s.length() - 1);
         return s.trim() + "...";
     }
 }

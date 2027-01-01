@@ -2,17 +2,27 @@ package com.fireframe.home;
 
 import android.graphics.*;
 import android.graphics.drawable.GradientDrawable;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
-// The look of the menus (settings, all apps, folders, pickers, small menus): the wallpaper out of focus under
-// Georgia Tech navy, quiet translucent surfaces, Inter for the text, and a white platter under whatever the
-// remote is on. Same 1920 by 1080 canvas as Ui. The games keep the printed look in Chrome.
+// The look of GT TV: white and gold. The pages of the menus are the wallpaper far out of focus under a white veil,
+// with white surfaces on them, Inter in navy ink, and gold under whatever the remote is on. Gold as a fill means
+// one thing everywhere: this is where you are. Same 1920 by 1080 canvas as Ui. The games keep the printed look in Chrome.
 final class Glass {
-    static final int LABEL = 0xffffffff, SECONDARY = 0xc4ffffff, ACCENT = Chrome.GOLD2,
-        ON_FOCUS = Chrome.INK, ON_FOCUS_2 = 0xff3d5166;
-    private static final int FOCUS = 0xfff6f8fa, FILL = 0x1effffff, FILL_CLEAR = 0x00ffffff, EDGE = 0x2effffff;
-    // What a focusable surface is: an app's card, a wide row or button, or a line in a small menu.
-    static final int CARD = 0, ROW = 1, LINE = 2;
+    static final int LABEL = Chrome.INK, SECONDARY = 0xb80a1f33, ACCENT = 0xff695518, // gold that reads on white
+        ON_FOCUS = Chrome.PURPLE3, ON_FOCUS_2 = 0xff3f3413;
+    static final int GOLD_TOP = 0xfff2e2b4, GOLD_BOTTOM = 0xffcfb062; // what has the focus
+    private static final int FILL = 0xa6ffffff, FILL_CLEAR = 0x00ffffff, EDGE = 0xe6ffffff;
+    // What a focusable surface is: an app's card in a menu, a wide row or button, a line in a small menu,
+    // an app on the dock, or a round button at the top.
+    static final int CARD = 0, ROW = 1, LINE = 2, DOCK = 3, ROUND = 4;
+
+    // Written straight on the wallpaper of the home screen: ink on a light one, white on a dark one.
+    static boolean onDark() { Liquid.Scene s = Liquid.scene; return s != null && s.dark; }
+    static int homeInk() { return onDark() ? 0xffffffff : LABEL; }
+    static int homeSoft() { return onDark() ? 0xd9ffffff : SECONDARY; }
+    static int homeGold() { return onDark() ? 0xfff0dca6 : ACCENT; }
 
     private static final int BW = 96, BH = 54;
     static volatile Bitmap backdrop; // the wallpaper, tiny and blurred; set when a wallpaper is shown
@@ -25,32 +35,24 @@ final class Glass {
     static Bitmap blur(Bitmap photo) {
         if (photo == null) return null;
         try {
-            Bitmap small = Bitmap.createBitmap(BW, BH, Bitmap.Config.ARGB_8888);
-            Canvas c = new Canvas(small);
-            float k = Math.max(BW / (float) photo.getWidth(), BH / (float) photo.getHeight()); // cropped like the wallpaper itself
-            float w = photo.getWidth() * k, h = photo.getHeight() * k;
-            c.drawBitmap(photo, null, new RectF((BW - w) / 2, (BH - h) / 2, (BW + w) / 2, (BH + h) / 2),
-                    new Paint(Paint.FILTER_BITMAP_FLAG));
-            int[] px = new int[BW * BH];
-            small.getPixels(px, 0, BW, 0, 0, BW, BH);
+            int[] px = shrink(photo, BW, BH);
             for (int pass = 0; pass < 3; pass++) px = smooth(smooth(px, BW, BH, 4, true), BW, BH, 4, false);
-            calm(px);
-            small.setPixels(px, 0, BW, 0, 0, BW, BH);
-            return small;
+            return Bitmap.createBitmap(px, BW, BH, Bitmap.Config.ARGB_8888);
         } catch (RuntimeException | OutOfMemoryError e) {
-            return null; // the page is plain navy then
+            return null; // the page is plain white then
         }
     }
 
-    // A bright photo is brought down, so white and gold text read over any wallpaper.
-    static void calm(int[] px) {
-        int top = 1;
-        for (int p : px) top = Math.max(top, (3 * (p >> 16 & 255) + 6 * (p >> 8 & 255) + (p & 255)) / 10);
-        float k = Math.min(1, 110f / top);
-        for (int i = 0; i < px.length; i++) {
-            int p = px[i];
-            px[i] = 0xff000000 | (int) ((p >> 16 & 255) * k) << 16 | (int) ((p >> 8 & 255) * k) << 8 | (int) ((p & 255) * k);
-        }
+    // The pixels of a photo at w by h, cropped like the wallpaper itself.
+    static int[] shrink(Bitmap photo, int w, int h) {
+        Bitmap small = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        float k = Math.max(w / (float) photo.getWidth(), h / (float) photo.getHeight());
+        float pw = photo.getWidth() * k, ph = photo.getHeight() * k;
+        new Canvas(small).drawBitmap(photo, null, new RectF((w - pw) / 2, (h - ph) / 2, (w + pw) / 2, (h + ph) / 2),
+                new Paint(Paint.FILTER_BITMAP_FLAG));
+        int[] px = new int[w * h];
+        small.getPixels(px, 0, w, 0, 0, w, h);
+        return px;
     }
 
     // The average of the 2r+1 pixels around each one, along the rows or down the columns. Edges repeat.
@@ -71,9 +73,8 @@ final class Glass {
 
     // ---- The page ----
 
-    // light: the frosted white of the home screen, for moving apps, where the dock's navy icons stay in view.
-    static void page(Canvas c, Ui ui, boolean light) {
-        ui.rect(c, 0, 0, Ui.W, Ui.H, light ? Chrome.PAPER3 : Chrome.PURPLE2);
+    static void page(Canvas c, Ui ui) {
+        ui.rect(c, 0, 0, Ui.W, Ui.H, 0xfff8f4ea);
         Bitmap b = backdrop;
         Paint p = ui.p;
         if (b != null) {
@@ -81,21 +82,23 @@ final class Glass {
             p.setColor(0xffffffff);
             c.drawBitmap(b, null, box, p);
         }
-        p.setShader(new LinearGradient(0, 0, 0, Ui.H, light ? new int[] {0xdcf4f6f8, 0xd0f4f6f8} : new int[] {0xb8062644, 0xd6001a30},
-                null, Shader.TileMode.CLAMP));
+        p.setDither(true);
+        // Dense enough for ink to read over any photo, black ones too.
+        p.setShader(new LinearGradient(0, 0, 0, Ui.H, new int[] {0xccfdfcf9, 0xb8f9f4e8}, null, Shader.TileMode.CLAMP));
         c.drawRect(0, 0, Ui.W, Ui.H, p);
         p.setShader(null);
     }
 
     // The large title, with Georgia Tech's logo small on the other side.
-    static void title(Canvas c, Ui ui, String title, boolean light) {
-        ui.text(c, title, 130, 128, 60, light ? Chrome.INK : LABEL, ui.bold, Paint.Align.LEFT);
-        Chrome.image(c, light ? "brand/site/gt-paper.png" : "brand/site/gt.png", 1686, 74, 1790, 138, 255);
+    static void title(Canvas c, Ui ui, String title) {
+        ui.text(c, title, 130, 128, 60, LABEL, ui.bold, Paint.Align.LEFT);
+        Chrome.image(c, "brand/site/gt.png", 1686, 74, 1790, 138, 255);
     }
 
     // The left half of a settings page: what it is about, big and centred.
     static void side(Canvas c, Ui ui, String title, String under) {
         float cx = 440;
+        shadow(c, ui, cx - 120, 300, cx + 120, 540, 54, .6f, 2);
         surface(c, ui, cx - 120, 300, cx + 120, 540, 54, FILL, EDGE);
         float size = 60;
         while (size > 34 && ui.width(title, size, ui.bold) > 620) size -= 2;
@@ -120,47 +123,111 @@ final class Glass {
         p.setStyle(Paint.Style.FILL);
     }
 
-    // f is how focused it is, 0 to 1: the surface turns white and a soft shadow lifts it off the page.
-    static void platter(Canvas c, Ui ui, float w, float h, float f, int kind) {
-        float in = kind == CARD ? 8 : 0, radius = kind == CARD ? 26 : kind == ROW ? 24 : 18;
-        if (f > .01f && kind != LINE) {
-            for (int i = 8; i >= 1; i--) { // a blurred shadow, built from rings that add up towards the middle
-                float d = i * 3;
-                ui.p.setStyle(Paint.Style.FILL);
-                ui.p.setColor(Color.argb(Math.round(11 * f), 0, 10, 22));
-                box.set(in - d, in - d + 12, w - in + d, h - in + d + 12);
-                c.drawRoundRect(box, radius + d, radius + d, ui.p);
+    private static final Map<String, Bitmap> shadows = new HashMap<>();
+
+    // A soft shadow, f strong. It is worked out once per size, at a quarter of it, and then drawn as one picture:
+    // a stack of translucent shapes would be painted again on every frame of a focus animation.
+    static void shadow(Canvas c, Ui ui, float l, float t, float r, float b, float radius, float f, int soft) {
+        int w = Math.round((r - l) / 4), h = Math.round((b - t) / 4), m = soft * 4;
+        if (w < 1 || h < 1 || f <= 0) return;
+        String key = w + "," + h + "," + Math.round(radius) + "," + soft;
+        Bitmap s = shadows.get(key);
+        if (s == null) {
+            try {
+                int sw = w + 2 * m, sh = h + 2 * m;
+                s = Bitmap.createBitmap(sw, sh, Bitmap.Config.ARGB_8888);
+                Canvas k = new Canvas(s);
+                k.drawColor(0xff000000);
+                Paint white = new Paint(Paint.ANTI_ALIAS_FLAG);
+                white.setColor(0xffffffff);
+                k.drawRoundRect(new RectF(m, m, m + w, m + h), radius / 4, radius / 4, white);
+                int[] px = new int[sw * sh];
+                s.getPixels(px, 0, sw, 0, 0, sw, sh);
+                for (int pass = 0; pass < 3; pass++) px = smooth(smooth(px, sw, sh, soft, true), sw, sh, soft, false);
+                for (int i = 0; i < px.length; i++) px[i] = (px[i] & 255) << 24;
+                s = Bitmap.createBitmap(px, sw, sh, Bitmap.Config.ARGB_8888).extractAlpha();
+            } catch (OutOfMemoryError e) {
+                return;
             }
+            if (shadows.size() > 40) shadows.clear();
+            shadows.put(key, s);
         }
-        surface(c, ui, in, in, w - in, h - in, radius, Ui.mix(kind == LINE ? FILL_CLEAR : FILL, FOCUS, f),
-                kind == LINE ? 0 : Ui.mix(EDGE, FOCUS, f));
+        Paint p = ui.p;
+        p.setStyle(Paint.Style.FILL);
+        p.setColor(onDark() ? Color.argb(Math.round(110 * f), 0, 0, 0) : Color.argb(Math.round(92 * f), 106, 78, 20));
+        float d = m * 4, down = soft * 4;
+        box.set(l - d, t - d + down, r + d, b + d + down);
+        c.drawBitmap(s, null, box, p); // an alpha picture takes the colour of the paint
+    }
+
+    // The light on the edge of a pane: bright above and below, where it faces the light, faint at the sides.
+    static void rim(Canvas c, Ui ui, float l, float t, float r, float b, float radius, float f) {
+        Paint p = ui.p;
+        p.setStyle(Paint.Style.STROKE);
+        p.setColor(0xffffffff);
+        int hi = Color.argb(Math.round(255 * f), 255, 255, 255), lo = Color.argb(Math.round(110 * f), 255, 255, 255);
+        p.setShader(new LinearGradient(l, t, l + (r - l) * .35f, b, new int[] {hi, lo, hi}, null, Shader.TileMode.CLAMP));
+        p.setStrokeWidth(2.2f);
+        box.set(l + 1.1f, t + 1.1f, r - 1.1f, b - 1.1f);
+        c.drawRoundRect(box, radius - 1.1f, radius - 1.1f, p);
+        p.setShader(null);
+        p.setStrokeWidth(1);
+        p.setColor(0x24765a1c); // and a hairline around it, so it holds its shape over white
+        box.set(l - .5f, t - .5f, r + .5f, b + .5f);
+        c.drawRoundRect(box, radius + .5f, radius + .5f, p);
+        p.setStyle(Paint.Style.FILL);
+    }
+
+    // f is how focused it is, 0 to 1: the surface fills with gold and a shadow lifts it off the page.
+    static void platter(Canvas c, Ui ui, float w, float h, float f, int kind) {
+        float in = kind == CARD ? 8 : 0, radius = kind == CARD ? 26 : kind == ROW ? 24 : kind == DOCK ? 30 : kind == ROUND ? h / 2 : 18;
+        boolean bare = kind == LINE || kind == ROUND; // nothing there until it has the focus
+        float l = in, t = in, r = w - in, b = h - in;
+        if (!bare) shadow(c, ui, l, t, r, b, radius, .45f, 1);
+        if (!bare) shadow(c, ui, l, t, r, b, radius, f, 2);
+        surface(c, ui, l, t, r, b, radius, bare ? FILL_CLEAR : kind == DOCK ? onDark() ? 0xc8ffffff : 0xa8ffffff : FILL, bare ? 0 : EDGE);
+        if (f <= .01f) return;
+        Paint p = ui.p;
+        p.setShader(new LinearGradient(0, t, 0, b, GOLD_TOP, GOLD_BOTTOM, Shader.TileMode.CLAMP));
+        p.setColor(Color.argb(Math.round(255 * f), 255, 255, 255));
+        box.set(l, t, r, b);
+        c.drawRoundRect(box, radius, radius, p);
+        p.setShader(null);
+        rim(c, ui, l, t, r, b, radius, f);
+    }
+
+    // A white card that floats over the home screen.
+    static void sheet(Canvas c, Ui ui, float l, float t, float r, float b, float radius) {
+        shadow(c, ui, l, t, r, b, radius, 1, 2);
+        surface(c, ui, l, t, r, b, radius, 0xf0ffffff, 0);
+        rim(c, ui, l, t, r, b, radius, 1);
     }
 
     // The small menu that opens by a button or an app.
     static GradientDrawable panel(float radius, int edgeWidth) {
-        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xfb1c3f5f, 0xfb0c2a45});
+        GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[] {0xfaffffff, 0xfaf9f4e8});
         g.setCornerRadius(radius);
-        g.setStroke(edgeWidth, 0x3dffffff);
+        g.setStroke(edgeWidth, 0x3db3a369);
         return g;
     }
 
     // ---- The remote's keys, at the bottom ----
 
     // The same line of text as Chrome.hints: groups split by spaces, each the key names and what they do.
-    static void hints(Canvas c, Ui ui, String s, float cx, float cy, boolean light) {
-        float total = hintsRow(c, ui, s, 0, cy, false, light);
-        hintsRow(c, ui, s, cx - total / 2, cy, true, light);
+    static void hints(Canvas c, Ui ui, String s, float cx, float cy) {
+        float total = hintsRow(c, ui, s, 0, cy, false);
+        hintsRow(c, ui, s, cx - total / 2, cy, true);
     }
 
-    private static float hintsRow(Canvas c, Ui ui, String s, float x0, float cy, boolean draw, boolean light) {
+    private static float hintsRow(Canvas c, Ui ui, String s, float x0, float cy, boolean draw) {
         float x = x0;
         for (String group : s.trim().split("\\s{4,}")) {
             if (x > x0) x += 44;
             int sep = group.indexOf("  ");
-            for (String k : group.substring(0, sep).split(" ")) x += key(c, ui, k, x, cy, draw, light) + 8;
+            for (String k : group.substring(0, sep).split(" ")) x += key(c, ui, k, x, cy, draw) + 8;
             String label = L.t(sentence(group.substring(sep).trim()));
             x += 4;
-            if (draw) ui.text(c, label, x, cy + 9, 25, light ? Chrome.INK : SECONDARY, ui.body, Paint.Align.LEFT);
+            if (draw) ui.text(c, label, x, cy + 9, 25, SECONDARY, ui.body, Paint.Align.LEFT);
             x += ui.width(label, 25, ui.body);
         }
         return x - x0;
@@ -171,13 +238,13 @@ final class Glass {
     }
 
     // Draws one key, if asked to, and returns how wide it is.
-    static float key(Canvas c, Ui ui, String key, float x, float cy, boolean draw, boolean light) {
+    static float key(Canvas c, Ui ui, String key, float x, float cy, boolean draw) {
         boolean arrow = key.equals("UP") || key.equals("DOWN") || key.equals("LEFT") || key.equals("RIGHT");
         String label = key.equals("OK") ? key : L.t(sentence(key));
         float w = arrow ? 42 : Math.max(42, ui.width(label, 21, ui.bold) + 28);
         if (!draw) return w;
-        int ink = light ? Chrome.INK : LABEL;
-        surface(c, ui, x, cy - 21, x + w, cy + 21, 21, light ? 0x1f0a1f33 : 0x2effffff, 0);
+        int ink = LABEL;
+        surface(c, ui, x, cy - 21, x + w, cy + 21, 21, 0x1a0a1f33, 0);
         if (!arrow) {
             ui.text(c, label, x + w / 2, cy + 7.5f, 21, ink, ui.bold, Paint.Align.CENTER);
             return w;
@@ -197,16 +264,14 @@ final class Glass {
         return w;
     }
 
-    // Moving an app on the dock: the page under the dock, and what the Menu key would do right now.
+    // Moving an app on the dock: the page above the dock, and what the Menu key would do right now.
     static void movePage(Canvas c, Ui ui, String folderHint) {
-        page(c, ui, true);
-        title(c, ui, L.t("Move"), true);
+        page(c, ui);
+        title(c, ui, L.t("Move"));
+        hintsRow(c, ui, "LEFT RIGHT  MOVE      UP DOWN  MENU      OK  DONE      BACK  CANCEL", 130, 190, true);
         if (folderHint != null) {
-            float text = ui.width(folderHint, 27, ui.body), k = key(c, ui, "MENU", 0, 0, false, true), w = text + k + 50, l = 960 - w / 2;
-            surface(c, ui, l, 826, l + w, 890, 32, 0x8cffffff, 0xb0ffffff);
-            key(c, ui, "MENU", l + 12, 858, true, true);
-            ui.text(c, folderHint, l + k + 26, 868, 27, Chrome.INK, ui.body, Paint.Align.LEFT);
+            float k = key(c, ui, "MENU", 130, 248, true);
+            ui.text(c, folderHint, 130 + k + 12, 257, 25, SECONDARY, ui.body, Paint.Align.LEFT);
         }
-        hints(c, ui, "LEFT RIGHT  MOVE      UP DOWN  MENU      OK  DONE      BACK  CANCEL", 960, 976, true);
     }
 }

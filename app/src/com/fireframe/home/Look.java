@@ -21,15 +21,32 @@ final class Look {
     boolean labelsOnFocus() { return "focus".equals(s.prefs.getString("labels", "always")); }
     boolean labelsNever() { return "never".equals(s.prefs.getString("labels", "always")); }
 
-    // The clock's size, and the date and weather line under it, which moves with it.
+    // The clock's size. The date above it and the greeting below move with it.
     void applyClockSize() {
-        int size = "small".equals(s.prefs.getString("clock_size", "normal")) ? 84 : "large".equals(s.prefs.getString("clock_size", "normal")) ? 132 : 112;
+        String v = s.prefs.getString("clock_size", "normal");
+        int size = "small".equals(v) ? 150 : "large".equals(v) ? 264 : 208;
         if (clockSize == size) return;
         clockSize = size;
-        s.clock.setTypeface(Chrome.TEXT);
         s.clock.setTextSize(TypedValue.COMPLEX_UNIT_PX, s.px(size));
-        s.clock.setLayoutParams(s.at(148, 278, 400, 126));
-        s.dateLine.setLayoutParams(s.at(154, 410, 392, 36));
+    }
+
+    // What is written on the wallpaper, in ink or in white, whichever reads on it.
+    void applyTone() {
+        s.clock.setTextColor(Glass.homeInk());
+        s.dateLine.setTextColor(Glass.homeGold());
+        s.greeting.setTextColor(Glass.homeSoft());
+        s.arrowLeft.setTextColor(Glass.homeInk());
+        s.arrowRight.setTextColor(Glass.homeInk());
+        for (int i = 0; i < s.dockRow.getChildCount(); i++) ((HomeScreen.TicketTile) s.dockRow.getChildAt(i)).tone();
+        for (View v : s.topButtons()) ((HomeScreen.TicketTile) v).tone();
+        s.brand.invalidate();
+        s.glass.invalidate();
+        s.topBar.invalidate();
+    }
+
+    void updateGreeting() {
+        int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
+        s.greeting.setText(L.t(h >= 5 && h < 12 ? "Good morning, Yellow Jackets" : h >= 12 && h < 19 ? "Good afternoon, Yellow Jackets" : "Good evening, Yellow Jackets"));
     }
 
     boolean inNightWindow() {
@@ -96,6 +113,7 @@ final class Look {
     void applyGlass() {
         int i = Arrays.asList("light", "normal", "dark").indexOf(s.prefs.getString("glass", "normal"));
         s.glass.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
+        s.topBar.setTint(SettingsPages.GLASS_TINTS[Math.max(i, 0)]);
     }
 
     int glassTint() {
@@ -103,7 +121,7 @@ final class Look {
         return SettingsPages.GLASS_TINTS[Math.max(i, 0)];
     }
 
-    // The date and the weather under the clock, whichever of them are turned on.
+    // The date and the weather above the clock, whichever of them are turned on.
     void updateDateLine() {
         StringBuilder sb = new StringBuilder();
         if ("on".equals(s.prefs.getString("date", "on"))) {

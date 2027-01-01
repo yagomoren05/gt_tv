@@ -57,7 +57,7 @@ final class SettingsPages {
 
     static final String[] SLIDE_VALUES = {"0", "1", "5", "15", "60"}; // minutes; 0 is off
     static final String[] OFF_ON = {"off", "on"}, OFF_ON_SHOWN = {"Off", "On"}, OFF_ON_SHOWN_REV = {"On", "Off"};
-    static final int[] GLASS_TINTS = {0x1A000000, 0x2E000000, 0x66000000}; // light, normal, dark
+    static final int[] GLASS_TINTS = {0xB3FFFFFF, 0x6BFFFFFF, 0x2EFFFFFF}; // how much milk is in the glass: frosted, normal, clear
     static final String[] NIGHT_STRENGTHS = {"light", "medium", "strong"};
     static final float[] NIGHT_ALPHAS = {0.28f, 0.42f, 0.58f};
 
@@ -81,12 +81,12 @@ final class SettingsPages {
     static final Setting[] DOCK_SETTINGS = {
         new Setting("dock_size", "Dock size", "normal", new String[] {"normal", "compact"}, new String[] {"Normal", "Compact"}),
         new Setting("dock_fit", "Dynamic dock", "off", OFF_ON, OFF_ON_SHOWN),
-        new Setting("dock_style", "Dock style", "tiles", new String[] {"glass", "tiles"}, new String[] {"Solid bar", "Separate tiles"}),
-        new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"White", "In colour"}),
+        new Setting("dock_style", "Dock style", "glass", new String[] {"glass", "tiles"}, new String[] {"Glass bar", "Separate tiles"}),
+        new Setting("icons", "App icons", "white", new String[] {"white", "color"}, new String[] {"One colour", "In colour"}),
         new Setting("down_apps", "Down opens all apps", "off", OFF_ON, OFF_ON_SHOWN),
         new Setting("labels", "Labels", "always", new String[] {"always", "focus", "never"}, new String[] {"Always", "Only when selected", "Never"}),
         new Setting("drawer_labels", "App names in the drawer", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
-        new Setting("glass", "Bar shade", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Light", "Normal", "Dark"}),
+        new Setting("glass", "Glass", "normal", new String[] {"light", "normal", "dark"}, new String[] {"Frosted", "Normal", "Clear"}),
         new Setting("recent", "Recently used apps", "on", new String[] {"on", "off"}, OFF_ON_SHOWN_REV),
         new Setting("hidden_apps_open", "Hidden apps", "", null, null), // not a value: OK opens the list (openSettingsPage)
     };
@@ -197,7 +197,7 @@ final class SettingsPages {
                 c.save();
                 Ui.fit(c, getWidth(), getHeight());
                 Glass.side(c, s.ui, getText().toString(), under != null ? under : L.t("Settings"));
-                Glass.hints(c, s.ui, "OK  SELECT      BACK  RETURN", 440, 1004, false);
+                Glass.hints(c, s.ui, "OK  SELECT      BACK  RETURN", 440, 1004);
                 c.restore();
             }
         };
@@ -333,15 +333,15 @@ final class SettingsPages {
         s.style(input, 38, s.ui.body);
         input.setSingleLine(true);
         input.setHint(L.t("Type a name and press OK"));
-        input.setHintTextColor(0xA6FFFFFF);
+        input.setHintTextColor(0x990A1F33);
         input.setText(initial);
         input.setSelection(input.length());
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setPadding(s.px(28), s.px(18), s.px(28), s.px(18));
         GradientDrawable box = new GradientDrawable();
-        box.setColor(0x24FFFFFF);
+        box.setColor(0xCCFFFFFF);
         box.setCornerRadius(s.px(28));
-        box.setStroke(s.px(3), 0xFFF6F8FA); // it has the focus for as long as the page is open
+        box.setStroke(s.px(3), Glass.GOLD_BOTTOM); // it has the focus for as long as the page is open
         input.setBackground(box);
         layer.addView(input, s.at(130, 200, 1100, 96));
 

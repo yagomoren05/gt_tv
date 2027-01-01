@@ -29,7 +29,7 @@ final class MoveMode {
 
     MoveMode(HomeScreen s) { this.s = s; }
 
-    static final float LIFT = 1.05f; // how much a picked-up tile grows: its pill must stay inside the dock
+    static final float LIFT = HomeScreen.DOCK_LIFT; // how much a picked-up tile grows: its pill must stay inside the dock
     View moving;          // the dock tile being moved, or null
     String lastPassed;    // the entry it last swapped places with
     boolean freshCenter;  // OK was pressed anew since the move began: that press drops the tile
@@ -86,6 +86,7 @@ final class MoveMode {
         arrowRight = new ArrowView(s.ctx, true);
         FrameLayout.LayoutParams left = new FrameLayout.LayoutParams(s.px(40), s.px(30), Gravity.LEFT | Gravity.CENTER_VERTICAL);
         FrameLayout.LayoutParams right = new FrameLayout.LayoutParams(s.px(40), s.px(30), Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+        left.bottomMargin = right.bottomMargin = s.px(s.dockUnder() / 2f); // level with the card, not with the name under it
         // Beside the logo, not at the tile's edge: as far in as the tile's width allows.
         left.leftMargin = right.rightMargin = s.px(Math.max(2, Math.min(20, (s.tileW() - 150) / 2 - 46)));
         ((FrameLayout) tile).addView(arrowLeft, left);
@@ -193,7 +194,7 @@ final class MoveMode {
             GradientDrawable pill = null;
             if (i == menuIndex) {
                 pill = new GradientDrawable();
-                pill.setColor(0xfff6f8fa);
+                pill.setColors(new int[] {Glass.GOLD_TOP, Glass.GOLD_BOTTOM});
                 pill.setCornerRadius(s.px(18));
             }
             moveRows.get(i).setTextColor(i == menuIndex ? Glass.ON_FOCUS : Glass.LABEL);
@@ -287,7 +288,7 @@ final class MoveMode {
         if (movePanel != null) s.base.removeView(movePanel);
         movePanel = null;
         moveRows.clear();
-        moving.animate().scaleX(moving.hasFocus() ? 1.04f : 1f).scaleY(moving.hasFocus() ? 1.04f : 1f).setDuration(180).start();
+        moving.animate().scaleX(moving.hasFocus() ? LIFT : 1f).scaleY(moving.hasFocus() ? LIFT : 1f).setDuration(180).start();
         moving.setPressed(false);
         for (int c = 0; c < s.dockRow.getChildCount(); c++) s.dockRow.getChildAt(c).setAlpha(1f);
         s.moveHint.setVisibility(View.GONE);

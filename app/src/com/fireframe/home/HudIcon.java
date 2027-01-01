@@ -31,7 +31,7 @@ final class HudIcon extends View {
     }
 
     HudIcon(HomeScreen s, int kind) {
-        this(s, kind, 0xFFFFFFFF);
+        this(s, kind, Glass.LABEL);
     }
 
     HudIcon(HomeScreen s, int kind, int color) {
@@ -45,6 +45,7 @@ final class HudIcon extends View {
         line.setColor(color);
         if (kind == QuickMenu.HUD_APPS) bmp = s.bitmap("ui/grid_view.png");
         if (kind == QuickMenu.HUD_SETTINGS) bmp = s.bitmap("ui/settings.png");
+        if (kind == QuickMenu.HUD_IMAGE) bmp = s.bitmap("ui/image.png");
         if (bmp != null && color != 0xFFFFFFFF)
             line.setColorFilter(new android.graphics.PorterDuffColorFilter(color, android.graphics.PorterDuff.Mode.SRC_IN));
     }
@@ -53,7 +54,7 @@ final class HudIcon extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
         if (bmp != null) {
-            box.set(w * 0.14f, h * 0.14f, w * 0.86f, h * 0.86f);
+            box.set(0, 0, w, h); // these pictures have their own margin
             c.drawBitmap(bmp, null, box, line);
             return;
         }
@@ -88,7 +89,7 @@ final class HudIcon extends View {
             if (filled) { mark.moveTo(w * .34f, h * .5f); mark.lineTo(w * .46f, h * .62f); mark.lineTo(w * .68f, h * .38f); }
             else { mark.moveTo(w * .36f, h * .5f); mark.lineTo(w * .64f, h * .5f); }
             int keep = line.getColor();
-            line.setColor(filled ? 0xFF4CD08A : 0xB3FFFFFF);
+            if (filled) line.setColor(0xFF1F8A50);
             c.drawPath(sh, line);
             c.drawPath(mark, line);
             line.setColor(keep);
