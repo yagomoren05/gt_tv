@@ -114,7 +114,7 @@ public class HomeScreen extends FrameLayout {
     float s;
     FrameLayout root, base;
     ImageView wallView, wallFade; // wallFade fades the next photo in over wallView
-    GlassView glass, topBar; // the two panes of glass: the dock, and the one under the round buttons
+    GlassView glass, topBar, namePane; // the panes of glass: the dock, under the round buttons, under the name
     LinearLayout hero; // the date, the clock and the greeting
     TextView greeting, topName;
     LinearLayout dockRow;
@@ -199,6 +199,9 @@ public class HomeScreen extends FrameLayout {
         wallFade.setScaleType(ImageView.ScaleType.CENTER_CROP);
         wallFade.setAlpha(0f);
         root.addView(wallFade, new FrameLayout.LayoutParams(-1, -1));
+        root.setClipChildren(false);
+        namePane = new GlassView(this, 44, look.glassTint());
+        root.addView(namePane, at(96, 50, Math.round(Brand.paneWidth(ui)), 88));
         brand = new Brand(this);
         // It does not change, so it is kept as one GPU texture.
         brand.setLayerType(View.LAYER_TYPE_HARDWARE, null);
@@ -221,7 +224,6 @@ public class HomeScreen extends FrameLayout {
         // On the left, straight on the wallpaper: the date and the weather, the clock, and a greeting.
         hero = new LinearLayout(ctx);
         hero.setOrientation(LinearLayout.VERTICAL);
-        hero.setGravity(Gravity.CENTER_VERTICAL);
         dateLine = new TextView(ctx);
         style(dateLine, 36, ui.bold);
         dateLine.setVisibility(View.GONE);
@@ -238,7 +240,7 @@ public class HomeScreen extends FrameLayout {
         hero.addView(dateLine, dlp);
         hero.addView(clock, klp);
         hero.addView(greeting, new LinearLayout.LayoutParams(dlp));
-        base.addView(hero, at(96, 180, 980, 560));
+        base.addView(hero, at(96, 172, 980, 560));
 
         // Top right, on one pane of glass: night mode, movies and the VPN (when turned on in the settings), games,
         // party mode, wallpaper, all apps, settings. layoutTop puts them in their places.

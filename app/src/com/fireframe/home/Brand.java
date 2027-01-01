@@ -41,11 +41,19 @@ final class Brand extends View {
     static float lsize, lbase, tW, tCap;
     static volatile boolean tGone;
 
+    static final float INSET = 36; // from the edge of the glass under the name to its first letter
+
+    static float paneWidth(Ui ui) {
+        layout(ui);
+        int last = TITLE.length() - 1;
+        return LX[last] + ui.width(TITLE.substring(last), lsize, ui.bold) + INSET - 96;
+    }
+
     // Remembers where each letter sits.
     static void layout(Ui ui) {
         if (lsize > 0) return;
         lsize = 48;
-        float x = 96;
+        float x = 96 + INSET;
         for (int i = 0; i < TITLE.length(); i++) {
             LX[i] = x;
             x += ui.width(TITLE.substring(i, i + 1), lsize, ui.bold) - .8f;

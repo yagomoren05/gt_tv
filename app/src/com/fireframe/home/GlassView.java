@@ -50,13 +50,13 @@ final class GlassView extends FrameLayout {
     private void drawBar(Canvas c, float w, float h) {
         float r = Math.min(corner, h / 2);
         Glass.shadow(c, ui, 0, 0, w, h, r, .8f, 3);
-        Liquid.Scene sc = getParent() == home.base ? Liquid.scene : null; // over a menu page there is nothing to bend
+        Liquid.Scene sc = getParent() == home.base || getParent() == home ? Liquid.scene : null; // over a menu page there is nothing to bend
         fill.setShader(null);
         box.set(0, 0, w, h);
         if (sc == null) {
             fill.setColor(0xb8ffffff);
         } else {
-            int milk = sc.dark ? 0x52142a3e : veil;
+            int milk = Liquid.milk(sc, getLeft() / home.s, getTop() / home.s, w, h, veil);
             String key = getLeft() + "," + getTop() + "," + getWidth() + "," + getHeight() + "," + milk;
             // While the dock changes width its old pane is stretched; the new one is made when it has stopped.
             boolean still = home.dockAnim == null || !home.dockAnim.isRunning();

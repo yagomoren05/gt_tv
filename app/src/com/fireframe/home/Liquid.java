@@ -48,6 +48,16 @@ final class Liquid {
         return n == 0 ? 1 : (float) (sum / n);
     }
 
+    // How milky a pane has to be. Its text follows the whole photo, so where the photo right behind it is the other
+    // way round (a dark sky over a bright earth), the glass gets thicker until the text reads.
+    static int milk(Scene s, float l, float t, float w, float h, int veil) {
+        float here = luminance(s.px, Math.max(0, (int) (l / K)), Math.max(0, (int) (t / K)),
+                Math.min(W, (int) ((l + w) / K)), Math.min(H, (int) ((t + h) / K)));
+        if (s.dark) return Math.round(0x52 + 0x70 * Math.min(1, here / .3f)) << 24 | 0x142a3e;
+        int least = Math.round(0xc4 * Math.max(0, Math.min(1, (.6f - here) / .45f)));
+        return Math.max(veil >>> 24, least) << 24 | veil & 0xffffff;
+    }
+
     // The pane that covers l, t, w, h of the 1920 by 1080 screen, at half size. veil is the milk in the glass.
     static Bitmap pane(Scene s, float l, float t, float w, float h, float radius, int veil) {
         int pw = Math.max(1, Math.round(w / 2)), ph = Math.max(1, Math.round(h / 2));
